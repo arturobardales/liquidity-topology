@@ -45,18 +45,10 @@ static const int FUNDER_READ_THREADS = 4;   // parallel reads of addr_features
 static const uint8_t FLAG_DEPOSIT = 1;
 
 
-// ============================================================================
-// Types
-// ============================================================================
-
 // 32-bit vertex ids (294m addresses), 64-bit edge offsets.
 using CSR = boost::compressed_sparse_row_graph<boost::directedS, boost::no_property, boost::no_property,
                                                boost::no_property, uint32_t, uint64_t>;
 
-
-// ============================================================================
-// Main
-// ============================================================================
 
 int main(int argc, char** argv) {
   int nt = argc > 1 ? std::atoi(argv[1]) : DEFAULT_THREADS;

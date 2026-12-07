@@ -64,6 +64,8 @@ pixi run bash run_all.sh 5 6
 pixi run bash run_all.sh --list
 ```
 
+To run the whole pipeline in a few minutes on synthetic data, without the raw export, see [example/README.md](example/README.md).
+
 ## Verification
 
 After running the pipeline, execute:

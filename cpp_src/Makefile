@@ -40,6 +40,5 @@ $(BIN_DIR)/%: %.cpp common.hpp | $(BIN_DIR)
 $(BIN_DIR)/features_score: features.cpp common.hpp ../model/catboost_model.cpp | $(BIN_DIR)
 	$(CXX) $(CXXFLAGS) -DWITH_MODEL features.cpp -o $@ $(LDFLAGS)
 
-# --- Clean ---
 clean:
 	rm -rf $(BIN_DIR)

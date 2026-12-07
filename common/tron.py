@@ -5,12 +5,8 @@ Outputs: b58hex, the 0x form used in the transfer logs
 Usage:   from common import tron, then tron.b58hex("T...")
 """
 
-# --- Constants ---
-
 BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
-
-# --- Conversion ---
 
 def b58hex(address):
     """Return the Tron base58 address as 0x, 24 zeros and the 20-byte hex (the topic form)."""

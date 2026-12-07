@@ -28,10 +28,6 @@
 #include <vector>
 
 
-// ============================================================================
-// Paths
-// ============================================================================
-
 // Folder holding transfers/, addr_features/ and cpp/.
 inline std::string daily_dir() {
   if (const char* d = std::getenv("TOPO_DATA_DIR")) return std::string(d) + "/daily/";
@@ -136,7 +132,6 @@ class Index {
     return parse_key(s, k) ? find(k) : NONE;
   }
 
-  // Free the table.
   void release() { decltype(set_)(0, set_.hash_function(), set_.key_eq()).swap(set_); }
 };
 

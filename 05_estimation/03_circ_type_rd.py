@@ -45,8 +45,6 @@ def read_panel():
     return panel
 
 
-# --- Main ---
-
 def main():
     """Estimate every outcome and write circ_type_rd.json."""
     panel = read_panel()

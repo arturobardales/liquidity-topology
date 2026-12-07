@@ -76,8 +76,6 @@ def make_beta(y, row_days, row_hours):
     return beta
 
 
-# --- Main ---
-
 def main():
     """Run all nets and groups, then write the CSV."""
     columns = {"hour": np.array(HOURS, float)}

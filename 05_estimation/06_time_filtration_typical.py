@@ -18,13 +18,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import config
 from common import fomc_calendar as cal
 
-# --- Constants ---
-
 NETS   = ("rule", "class99all")
 ANCHOR = 12  # New York anchor hour of the typical curve
 
-
-# --- Compute ---
 
 def typical_curve(path):
     """Return {net: {D: {share, closed}}} for the table at path."""
@@ -52,8 +48,6 @@ def typical_curve(path):
 
     return curve
 
-
-# --- Main ---
 
 def main():
     """Compute the typical curve and write time_filtration.json."""

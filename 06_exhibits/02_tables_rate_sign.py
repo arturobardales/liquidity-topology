@@ -121,8 +121,6 @@ def wallet_table(rates):
     return lines + END
 
 
-# --- Main ---
-
 def main():
     """Read the JSON inputs and write both tables."""
     rates = json.loads(config.intermediate("rate_sign_usmpd.json").read_text())
@@ -138,7 +136,6 @@ def main():
         "SE = SD over 2,000 permutations of the surprises across meetings. Stars come from the same permutations.",
     ]
 
-    # Write both tables.
     latex.write_table(config.exhibit("tables/tbl_p_rate_sign.tex"), comment, main_table(rates, rd))
     latex.write_table(config.exhibit("tables/tbl_p_rate_sign_wallet.tex"), comment, wallet_table(rates))
 

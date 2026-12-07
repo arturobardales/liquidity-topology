@@ -167,8 +167,6 @@ def events_table(results):
     )
 
 
-# --- Main ---
-
 def main():
     """Read hourly_rd.json and write the three tables."""
     results = json.loads(config.intermediate("hourly_rd.json").read_text())
@@ -186,7 +184,6 @@ def main():
 
     wallet = pooled + ["Wallet table, with the estimate rows shaded."]
 
-    # Write the three tables.
     latex.write_table(config.exhibit("tables/tbl_p_rateonly.tex"), pooled, rateonly_table(results))
     latex.write_table(config.exhibit("tables/tbl_p_rateonly_wallet.tex"), wallet, wallet_table(results))
     latex.write_table(config.exhibit("tables/tbl_p_ph_events.tex"), events, events_table(results))

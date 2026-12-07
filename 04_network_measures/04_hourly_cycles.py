@@ -63,7 +63,6 @@ def window_metrics(sender, receiver, amount):
     """Return the dict of COLUMNS for one hour's network."""
     out = {name: np.nan for name in COLUMNS}
 
-    # Drop transfers inside a node.
     keep     = sender != receiver
     sender   = sender[keep]
     receiver = receiver[keep]
@@ -120,7 +119,6 @@ def one_day(day):
 
     for hour in HOURS:
         start = edges.ny_hour_start(day, hour)
-        # Select the edges of this New York hour.
         in_hour  = (records["ts"] >= start) & (records["ts"] < start + 3600)
         sender   = records["s"][in_hour]
         receiver = records["d"][in_hour]
@@ -138,8 +136,6 @@ def one_day(day):
 
     return rows
 
-
-# --- Main ---
 
 def main():
     """Compute the hourly table for the chosen days and write hourly_ph.csv."""

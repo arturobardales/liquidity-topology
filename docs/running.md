@@ -3,6 +3,8 @@
 ## Running the pipeline
 
 
+`pixi run bash example/run_example.sh` runs every stage in a few minutes on synthetic data, see [example/README.md](../example/README.md).
+
 `run_all.sh [first] [last]` runs the stages from `first` to `last` in order, for example `bash run_all.sh 5 6`.
 `bash run_all.sh --list` prints every command, tagged like the steps above, without running it.
 Stage 00 only prints instructions and never calls BigQuery.

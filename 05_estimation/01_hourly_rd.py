@@ -75,7 +75,6 @@ def run_unit(net, outcome):
             cells_by_outcome[f"{group}|{bandwidth}"] = estimate_cell(
                 P, outcome, sample, bandwidth, events, pool, cell_rng(net, outcome, bandwidth, group))
 
-        # Progress line with the statistic and p of each group.
         line = " ".join(f"{g}: {cells_by_outcome[f'{g}|{bandwidth}']['stat']:+.4f} "
                         f"(p={cells_by_outcome[f'{g}|{bandwidth}']['p']:.3f})" for g in cal.GROUPS)
         print(net, outcome, bandwidth, line, flush=True)
@@ -96,7 +95,6 @@ def run(nets, outcome_names, workers):
     else:
         cells = [run_unit(*unit) for unit in units]
 
-    # Collect the cells by net and outcome.
     results = {net: {"n_pool": len(cached_panel(net)[2])} for net in nets}
     for (net, outcome), unit_cells in zip(units, cells):
         results[net][outcome] = unit_cells

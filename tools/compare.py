@@ -83,8 +83,6 @@ def pdf_compare(a, b):
     return ok
 
 
-# --- Main ---
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("kind", choices=["table", "csv", "pdf"])

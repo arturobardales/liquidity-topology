@@ -36,10 +36,6 @@ static const double UNITS_PER_USD   = 1e6;      // 6-decimal tokens
 static const int PROGRESS_EVERY     = 200;      // days between progress lines
 
 
-// ============================================================================
-// Main
-// ============================================================================
-
 int main(int argc, char** argv) {
   if (argc < 3) {
     std::cerr << "usage: owner_apply <map.bin> <out_dir> [n_threads]\n";
@@ -81,7 +77,6 @@ int main(int argc, char** argv) {
 
 #pragma omp parallel for schedule(dynamic)
   for (size_t d = 0; d < days.size(); ++d) {
-    // Read the day's transfers.
     auto t = read_cols(DAILY + "transfers/day=" + days[d] + "/part.parquet", {"src", "dst", "amt"});
     t = t->CombineChunks().ValueOrDie();
     const int64_t n = t->num_rows();

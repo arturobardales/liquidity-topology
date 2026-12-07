@@ -55,7 +55,6 @@ def component_circulation(x, y, w, edge_index):
 
 def measure(sender, receiver, amount):
     """Return (gross, eta, circ, lp_failed) of one hour's network."""
-    # Drop transfers inside a node.
     keep     = sender != receiver
     sender   = sender[keep]
     receiver = receiver[keep]
@@ -120,7 +119,6 @@ def one_day(day):
     rows    = []
 
     for hour in HOURS:
-        # Select the edges of this New York hour.
         start   = edges.ny_hour_start(day, hour)
         in_hour = (records["ts"] >= start) & (records["ts"] < start + 3600)
         if not in_hour.any():
@@ -141,8 +139,6 @@ def one_day(day):
 
     return rows
 
-
-# --- Main ---
 
 def main():
     """Compute the hourly table for the chosen days and write hourly_circ.csv."""

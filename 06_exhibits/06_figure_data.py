@@ -52,7 +52,6 @@ def write_time_filt(source, target):
 def write_netting_need(source, target):
     """Write medians of liquidity need per window, network and period to the CSV at target."""
     table = pd.read_csv(source, dtype={"day": str})
-    # Assign each day to a period by its year.
     table["period"] = pd.cut(table.day.str[:4].astype(int), PERIOD_EDGES, labels=PERIOD_LABELS)
 
     # One row per window, with the medians of each network and period.
@@ -69,8 +68,6 @@ def write_netting_need(source, target):
 
     pd.DataFrame(rows).to_csv(target, index=False, float_format="%.5f")
 
-
-# --- Main ---
 
 def main():
     """Write the three figure data files under plots/data."""

@@ -151,8 +151,6 @@ def estimate_net(raw, net, results):
                       f"{stat:+.4f} (p {results[cell]['p']:.3f})", flush=True)
 
 
-# --- Main ---
-
 def main():
     """Run both nets and write time_filt_rd.json."""
     raw     = read_windows()

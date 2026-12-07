@@ -11,15 +11,11 @@ output() refuses to replace a file unless TOPO_OVERWRITE=1.
 import os
 from pathlib import Path
 
-# --- Constants ---
-
 CODE_DIR  = Path(__file__).resolve().parents[1]
 DATA_DIR  = Path(os.environ.get("TOPO_DATA_DIR") or CODE_DIR.parent / "data")
 OUT_DIR   = Path(os.environ.get("TOPO_OUT_DIR") or DATA_DIR / "daily")
 PAPER_DIR = Path(os.environ.get("TOPO_PAPER_DIR") or CODE_DIR / "paper")
 
-
-# --- Path helpers ---
 
 def raw(rel):
     """Return the path of a raw input under DATA_DIR."""

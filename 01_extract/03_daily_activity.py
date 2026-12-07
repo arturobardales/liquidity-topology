@@ -70,7 +70,6 @@ def main():
     temp_dir.mkdir(parents=True, exist_ok=True)
     con = duck.connect(temp_dir, MEMORY_LIMIT, THREADS)
 
-    # One month at a time.
     for month in months_available(transfers_dir):
         if month.startswith(options.month):
             build_month(con, transfers_dir, month, out_dir)

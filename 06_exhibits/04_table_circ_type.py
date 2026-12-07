@@ -68,8 +68,6 @@ def table_lines(results):
     ]
 
 
-# --- Main ---
-
 def main():
     """Read circ_type_rd.json and write the table."""
     results = json.loads(config.intermediate("circ_type_rd.json").read_text())

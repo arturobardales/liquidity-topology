@@ -49,11 +49,8 @@ def medians_of_net(circ, ph, conv):
     return {key: float(value) for key, value in out.items()}
 
 
-# --- Main ---
-
 def main():
     """Compute the medians for both networks and write typical_hour.json."""
-    # Load the afternoon hours of each table.
     circ = load_afternoons("hourly_circ.csv", ["gross", "eta", "circ"])
     ph   = load_afternoons("hourly_ph.csv", ["b1", "b1_robust", "circ", "circ_q4"])
     conv = load_afternoons("hourly_conv.csv", ["retained"])
@@ -63,7 +60,6 @@ def main():
                        absorb_share=1 - circ.eta)
     ph   = ph.assign(surv10k=ph.circ_q4 / ph.circ)
 
-    # Medians by network, written and printed.
     out = {net: medians_of_net(circ[circ.network == net], ph[ph.network == net],
                                conv[conv.network == net]) for net in NETS}
     with open(config.output("typical_hour.json"), "w") as handle:

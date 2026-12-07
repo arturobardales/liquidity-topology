@@ -72,7 +72,6 @@ def one_day(day):
     records = edges.load_edges(day)
     rows    = []
 
-    # Map addresses to owners, one network at a time.
     for net, owner in edges.owner_maps(include_wallet=False).items():
         sender_owner   = np.asarray(owner[records["s"]])
         receiver_owner = np.asarray(owner[records["d"]])
@@ -81,14 +80,11 @@ def one_day(day):
             start = edges.ny_hour_start(day, anchor)
 
             for window in settings["windows"]:
-                # Transfers inside the window between distinct owners.
                 keep = (records["ts"] >= start) & (records["ts"] < start + 60 * window) & (sender_owner != receiver_owner)
                 rows.append(window_row(day, net, anchor, window, sender_owner[keep], receiver_owner[keep], records["amt"][keep]))
 
     return rows
 
-
-# --- Main ---
 
 def main():
     """Compute the time filtration of the chosen days and write the CSV."""

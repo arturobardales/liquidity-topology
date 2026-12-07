@@ -17,8 +17,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import config
 
 
-# --- Compute ---
-
 def custodial_flag(owner):
     """Return a uint8 array that is 1 where the address's owner holds at least two addresses."""
     # size[o] is the number of addresses owned by owner o.
@@ -26,14 +24,11 @@ def custodial_flag(owner):
     return (size[owner] >= 2).astype(np.uint8)
 
 
-# --- Main ---
-
 def main():
     """Write the custodial flag file and print the share of flagged addresses."""
     # Load: one owner id per address id.
     owner = np.memmap(config.intermediate("cpp/own.bin"), np.uint32, "r")
 
-    # Compute: flag every address whose owner holds two or more addresses.
     flag = custodial_flag(owner)
 
     # Write: to a temporary name first and then rename, so a reader never sees a partial file.

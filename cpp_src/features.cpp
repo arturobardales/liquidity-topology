@@ -293,7 +293,6 @@ static void feats(uint32_t a, uint32_t b, float* x) {
 // ============================================================================
 
 #ifdef WITH_MODEL
-// Model probability for one pair.
 static inline double score_pair(const std::vector<float>& x) {
   return 1 / (1 + std::exp(-ApplyCatboostModel(x)));
 }
@@ -323,10 +322,6 @@ static std::string bins_text(const long* h) {
 }
 #endif  // WITH_MODEL
 
-
-// ============================================================================
-// Main
-// ============================================================================
 
 int main(int argc, char** argv) {
   if (argc < 4) {
@@ -492,7 +487,6 @@ int main(int argc, char** argv) {
       size_t tot;
       std::vector<uint64_t> P = merge_unique(part, T, tot);
 
-      // Score.
       std::vector<std::vector<std::array<uint32_t, 3>>> keep(T);
       std::vector<std::array<long, 6>> hist(T, std::array<long, 6>{});
 #pragma omp parallel

@@ -37,10 +37,6 @@ static const int ARROW_IO_THREADS = 4;    // Arrow I/O pool
 static const int PROGRESS_EVERY   = 100;  // days between progress lines
 
 
-// ============================================================================
-// Main
-// ============================================================================
-
 int main(int argc, char** argv) {
   int nt = argc > 1 ? std::atoi(argv[1]) : DEFAULT_THREADS;
   omp_set_num_threads(nt);
@@ -121,7 +117,6 @@ int main(int argc, char** argv) {
       }
     }
 
-    // Amounts.
     r = 0;
 
     for (auto& ch : t->column(3)->chunks()) {

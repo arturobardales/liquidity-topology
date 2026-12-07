@@ -154,7 +154,6 @@ def bandwidth_rows(hourly):
 
 def build_rows():
     """Return the list of (key, value, text, paper_text, source) rows."""
-    # Load every input once.
     days, transfers, value = activity_totals()
     edge_files             = len(list(config.intermediate("cpp/edges").glob("*.bin")))
     shares                 = load_json("within_owner_shares.json")
@@ -190,7 +189,6 @@ def build_rows():
     rows.append(("largest_component", size, million(size), "10.4 million",
                  "cpp/user_c99all.bin (03_owners_classifier/05_classifier_score_cluster_cpp.sh)"))
 
-    # Bandwidth footnote, then the hourly sample sizes.
     rows += bandwidth_rows(hourly)
     hourly_source = "hourly_rd.json (05_estimation/01_hourly_rd.py)"
     obs           = int((hourly_circ.lp_failed == 0).sum())
@@ -202,7 +200,6 @@ def build_rows():
         ("wh_cells", WEEKDAYS * HOURS, count(WEEKDAYS * HOURS), "30", "5 weekdays by 6 hours of the main window"),
     ]
 
-    # Five-minute sample size.
     five_source = "five_minute_sample.json (04_network_measures/09_five_minute_sample.py)"
     rows += [
         ("five_min_obs", five_minute["n_obs"], count(five_minute["n_obs"]), "686,086", five_source),
@@ -241,8 +238,6 @@ def build_rows():
 
     return rows
 
-
-# --- Main ---
 
 def main():
     """Write text_numbers.csv with one row per quoted number."""

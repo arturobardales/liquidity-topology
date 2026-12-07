@@ -22,10 +22,6 @@
 #include <sstream>
 namespace fs = std::filesystem;
 
-// ============================================================================
-// Node-pair sums
-// ============================================================================
-
 // Sums the transfers of one bin by (sender node, receiver node) and returns the sum of the
 // node-pair values in dollars, added in pair order. Transfers inside a node are dropped.
 // n_payments counts the kept transfers. An empty node_of means each address is its own node.
@@ -67,10 +63,6 @@ static double pair_value(const std::vector<Edge>& edges,
   return value;
 }
 
-// ============================================================================
-// Output rows
-// ============================================================================
-
 // Writes one csv row per bin of one network for one day. Edges must be sorted by ts.
 static void write_bin_rows(std::ostringstream& out,
                            const std::string& network,
@@ -91,10 +83,6 @@ static void write_bin_rows(std::ostringstream& out,
     bin_first = bin_end;
   }
 }
-
-// ============================================================================
-// Main
-// ============================================================================
 
 int main(int argc, char** argv) {
   if (argc < 4) {

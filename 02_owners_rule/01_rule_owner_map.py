@@ -152,7 +152,7 @@ def apply_deposit_rule(con, address_features):
 # --- Write ---
 
 def write_map(con, map_file):
-    """Write the owner map."""
+    """Write the (addr, owner) map to a temporary file, move it into place and print its size."""
     con.execute(f"""
         COPY (
             SELECT addr, owner FROM m
@@ -163,8 +163,6 @@ def write_map(con, map_file):
     print(con.execute(f"SELECT count(*), count(DISTINCT owner) FROM read_parquet('{map_file}')").fetchone(),
           "mapped addresses and owners", flush=True)
 
-
-# --- Main ---
 
 def main():
     """Run the lifetime reduction, the deposit rule and the output step."""

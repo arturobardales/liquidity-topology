@@ -60,7 +60,6 @@ def apply_month(con, transfers_dir, owner_dir, month):
     for path in glob.glob(f"{owner_dir}/day=*/m{month}_*"):
         os.remove(path)
 
-    # Owner transfers.
     # Each end takes its owner from the map, or is its own owner when unmapped.
     con.execute(f"""
         CREATE OR REPLACE TABLE o AS
@@ -79,8 +78,6 @@ def apply_month(con, transfers_dir, owner_dir, month):
         "SELECT count(*), sum(CASE WHEN internal THEN 1 ELSE 0 END) FROM o").fetchone()
     return transfers, internal
 
-
-# --- Main ---
 
 def main():
     """Run the owner transfer step for the selected months."""

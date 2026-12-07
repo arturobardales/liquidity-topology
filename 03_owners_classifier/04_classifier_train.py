@@ -80,7 +80,6 @@ for tr, te in GroupKFold(N_FOLDS).split(Xl, yl, gl):
 m  = fit(Xl, yl)
 po = m.predict_proba(X[Oi])[:, 1]
 
-# AUC of the out-of-fold predictions and of the OFAC pairs.
 res = {"catboost": dict(auc=roc_auc_score(yl, pred), ofac_auc=roc_auc_score(y[Oi], po))}
 print(json.dumps(res))
 

@@ -62,8 +62,6 @@ def rule_shares(owner_dir, temp_dir):
     return {"transfers": float(internal_rows / rows), "value": float(internal_value / value)}
 
 
-# --- Main ---
-
 def main():
     """Compute both share pairs and write within_owner_shares.json."""
     result = {"rule": rule_shares(config.intermediate("owner"), config.OUT_DIR / "duck_tmp_shares"),

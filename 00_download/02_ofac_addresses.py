@@ -70,8 +70,6 @@ def parse(path):
     return issued, parties
 
 
-# --- Main ---
-
 def main():
     """Parse the SDN list and write the party address file."""
     source = Path(sys.argv[1]) if len(sys.argv) > 1 else config.raw("SDN_ADVANCED.XML")

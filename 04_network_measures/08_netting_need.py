@@ -42,7 +42,6 @@ def need(V, a, b, raw, sec):
     batch = np.concatenate([sec, sec])
     delta = np.concatenate([-raw, raw])
 
-    # Sort by node, then batch.
     order = np.lexsort((batch, node))
     node  = node[order]
     batch = batch[order]
@@ -88,7 +87,6 @@ def one_day(day):
         sender   = np.asarray(owner[records["s"]])
         receiver = np.asarray(owner[records["d"]])
 
-        # Drop transfers inside a node.
         keep     = sender != receiver
         sender   = sender[keep]
         receiver = receiver[keep]
@@ -109,8 +107,6 @@ def one_day(day):
 
     return rows
 
-
-# --- Main ---
 
 def main():
     """Compute the netting need of the chosen days and write netting_need.csv."""

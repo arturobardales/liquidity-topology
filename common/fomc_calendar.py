@@ -10,8 +10,6 @@ Comparison days exclude every minutes release, also those of QT meetings.
 """
 from datetime import date
 
-# --- Dates ---
-
 # All FOMC meeting days (the day of the statement).
 FOMC = """2020-01-29 2020-04-29 2020-06-10 2020-07-29 2020-09-16 2020-11-05 2020-12-16
 2021-01-27 2021-03-17 2021-04-28 2021-06-16 2021-07-28 2021-09-22 2021-11-03 2021-12-15
@@ -48,8 +46,6 @@ MINUTES_RELEASED = {
 }
 
 
-
-# --- Event groups ---
 
 START = "2021-01-01"  # first day of the event groups and of the comparison pool
 

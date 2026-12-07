@@ -84,7 +84,6 @@ def one_day(day):
     if custodial_flag is None:
         custodial_flag = np.memmap(config.intermediate("fedwire/custodial.bin"), np.uint8, "r")
 
-    # Weekdays from FIRST_DAY only.
     if date.fromisoformat(day).weekday() >= 5 or day < FIRST_DAY:
         return []
     records = edges.load_edges(day)
@@ -92,7 +91,6 @@ def one_day(day):
 
     for hour in HOURS:
         start = edges.ny_hour_start(day, hour)
-        # Edges of this New York hour, self transfers dropped.
         keep = (records["ts"] >= start) & (records["ts"] < start + 3600) & (records["s"] != records["d"])
         if not keep.any():
             continue
@@ -101,8 +99,6 @@ def one_day(day):
 
     return rows
 
-
-# --- Main ---
 
 def main():
     """Compute the circulation split of the chosen days and write circ_by_type.csv."""

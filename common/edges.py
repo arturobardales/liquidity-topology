@@ -14,8 +14,6 @@ import numpy as np
 
 from common import config
 
-# --- Constants ---
-
 NY = ZoneInfo("America/New_York")
 # One edge record: sender id, receiver id, unix time, padding,
 # amount in micro-units (dollars x 1e6).
@@ -23,8 +21,6 @@ EDGE_DTYPE = np.dtype([("s", "<u4"), ("d", "<u4"), ("ts", "<u4"), ("pad", "<u4")
 # Network name -> owner map file under the daily folder.
 OWNER_FILES = {"rule": "cpp/own.bin", "class99all": "cpp/user_c99all.bin"}
 
-
-# --- Readers ---
 
 def edge_days():
     """Return the sorted list of days that have an edge file."""
@@ -47,8 +43,6 @@ def owner_maps(include_wallet=True):
         maps[name] = np.memmap(config.intermediate(rel), np.uint32, "r")
     return maps
 
-
-# --- Time ---
 
 def ny_hour_start(day, hour):
     """Return the unix second at which the given New York hour of a calendar day starts."""

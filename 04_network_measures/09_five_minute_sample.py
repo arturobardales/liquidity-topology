@@ -18,14 +18,10 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import config
 
-# --- Constants ---
-
 SECONDS  = 300                              # bin width of 02_time_bins_cpp.sh's second run
 NETWORK  = "wallet"                         # every network has the same bins
 NEW_YORK = ZoneInfo("America/New_York")
 
-
-# --- Compute ---
 
 def wall_clock(start):
     """Return the New York date and the bin number of the day of a bin start in unix seconds."""
@@ -43,15 +39,11 @@ def count_sample(starts):
     return len(kept), len({day for day, _ in kept})
 
 
-# --- Load ---
-
 def bin_starts(path):
     """Return the bin starts of the wallet network."""
     with open(path, newline="") as handle:
         return [int(row["bin_start"]) for row in csv.DictReader(handle) if row["network"] == NETWORK]
 
-
-# --- Main ---
 
 def main():
     """Count the five-minute sample and write five_minute_sample.json."""

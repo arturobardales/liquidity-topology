@@ -12,7 +12,6 @@
 # The program reads and writes under $TOPO_DATA_DIR/daily, so TOPO_OUT_DIR must be its default.
 set -eu
 
-# --- Setup ---
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/common/config.sh"
 
 if [ "$OUT_DIR" != "$DATA_DIR/daily" ]; then
@@ -20,5 +19,4 @@ if [ "$OUT_DIR" != "$DATA_DIR/daily" ]; then
   exit 2
 fi
 
-# --- Graph ---
 TOPO_DATA_DIR="$DATA_DIR" "$BIN_DIR/graph" ${1:+"$1"}

@@ -13,7 +13,6 @@
 # The program reads and writes under $TOPO_DATA_DIR/daily, so TOPO_OUT_DIR must be its default.
 set -eu
 
-# --- Setup ---
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/common/config.sh"
 
 if [ "$OUT_DIR" != "$DATA_DIR/daily" ]; then
@@ -23,7 +22,6 @@ fi
 
 export TOPO_DATA_DIR="$DATA_DIR"
 
-# --- Full graph and pair features ---
 # graph_all runs first. The features step reads the neighbour files of the graph step, so the
 # order of the two does not change any result.
 "$BIN_DIR/graph_all" ${1:+"$1"}

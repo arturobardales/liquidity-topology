@@ -34,18 +34,10 @@ namespace fs = std::filesystem;
 static const int DEFAULT_THREADS = 16;   // OpenMP threads unless given on the command line
 
 
-// ============================================================================
-// Types
-// ============================================================================
-
 // 32-bit vertex ids, 64-bit edge offsets.
 using CSR = boost::compressed_sparse_row_graph<boost::directedS, boost::no_property, boost::no_property,
                                                boost::no_property, uint32_t, uint64_t>;
 
-
-// ============================================================================
-// Main
-// ============================================================================
 
 int main(int argc, char** argv) {
   int nt = argc > 1 ? std::atoi(argv[1]) : DEFAULT_THREADS;

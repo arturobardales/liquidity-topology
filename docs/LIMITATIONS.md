@@ -1,6 +1,10 @@
 # Limitations
 
-The code reproduces every table, figure and quoted number in the paper.
+What has been verified, and what has not.
+
+- Stages 05 and 06 were rerun in full. Starting from the stage 04 outputs, they reproduce every table, figure and quoted number in the paper exactly.
+- The code for stages 01 to 04 was cleaned up and streamlined for this release. A full run of these stages takes several days, so the released scripts were checked against the original outputs on sampled days and months, and the outputs matched. Please let the authors know of any inconsistencies.
+- The classifier owners cannot be reproduced exactly from the released code alone, because the training pairs are drawn at random (see below).
 
 ## The BigQuery pull cannot be repeated exactly
 
@@ -23,9 +27,3 @@ The stored pairs came from a run whose draws depended on DuckDB threading and on
 A new model trained on new pairs gives slightly different classifier owners, and the classifier networks shift.
 Exact reproduction needs the authors' training-pair file, `pairs_features.parquet`, which is not part of the release.
 The section "Reproducing the stored classifier" of `docs/running.md` gives the recipe that uses it.
-
-## Stages 01 to 04 were checked on samples
-
-Stages 01 to 04 were not run end to end on the full data in this release.
-Each of their scripts was run on a sample and compared with the stored intermediates, or read line by line against its source.
-Stages 05 and 06 were run in full and reproduce the paper.

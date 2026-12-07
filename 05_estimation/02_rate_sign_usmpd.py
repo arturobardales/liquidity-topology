@@ -139,8 +139,6 @@ def estimate(P, outcome, sample, events, surprises, perms):
     return result
 
 
-# --- Main ---
-
 def main():
     """Draw the permutations of every net and measure in order, estimate mps_me and write the JSON."""
     measures    = make_measures()

@@ -24,7 +24,6 @@ LP_ATTEMPTS = ((1e3, "highs"), (1e6, "highs"), (1e3, "highs-ipm"), (1e4, "highs"
 
 def scc_edges(x, y, V, keep):
     """Return (edge indices into keep inside SCCs, SCC labels, b1) of the subgraph keep."""
-    # Subgraph of the kept edges.
     xs = x[keep]
     ys = y[keep]
     if len(xs) == 0:

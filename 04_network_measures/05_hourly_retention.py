@@ -113,8 +113,6 @@ def one_day(day):
     return rows
 
 
-# --- Main ---
-
 def main():
     """Compute the retention table for the chosen days and write hourly_conv.csv."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])

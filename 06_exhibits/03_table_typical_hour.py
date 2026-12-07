@@ -60,8 +60,6 @@ def table_lines(typical):
     return lines + [r"\bottomrule", r"\end{tabular}"]
 
 
-# --- Main ---
-
 def main():
     """Read typical_hour.json and write the table."""
     typical = json.loads(config.intermediate("typical_hour.json").read_text())

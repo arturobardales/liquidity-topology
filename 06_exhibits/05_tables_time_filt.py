@@ -94,8 +94,6 @@ def long_footer(span, statements, minutes):
     ]
 
 
-# --- Main ---
-
 def main():
     """Read time_filt_rd.json and write both tables."""
     results       = json.loads(config.intermediate("time_filt_rd.json").read_text())
