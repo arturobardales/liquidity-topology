@@ -54,6 +54,7 @@ pixi run build
 pixi run run-all
 ```
 One may also use conda, micromamba, etc. if desired, but the pixi.toml must be converted.
+
 Inputs are stored under `TOPO_DATA_DIR`, which defaults to `../data`.
 
 To run selected stages or preview commands:
