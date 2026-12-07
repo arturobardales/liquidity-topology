@@ -1,0 +1,23 @@
+% Pooled regression discontinuity at 14:00 on hourly windows (05_estimation/01_hourly_rd.py).
+% Placebo SE from 2,000 random same-size sets of ordinary weekdays.
+% Wallet table, with the estimate rows shaded.
+\begin{tabular}{l rr r r rr}
+\toprule
+ & \multicolumn{2}{c}{Circulating} & \multicolumn{1}{c}{Relayed} & \multicolumn{1}{c}{Absorbed} & \multicolumn{2}{c}{Gross} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(lr){5-5}\cmidrule(lr){6-7}
+ & Share & Value (log) & Share & Share & Value (log) & Payments (log) \\
+ & (1) & (2) & (3) & (4) & (5) & (6) \\
+\midrule
+\multicolumn{7}{l}{\textit{A. Wallets}} \\
+\rowcolor{focus}\quad Rate-only statements & $+0.029^{***}$ & $+0.384^{***}$ & $-0.004$ & $-0.025$ & $+0.109$ & $+0.031$ \\
+\rowcolor{focus} & \scriptsize(0.011) & \scriptsize(0.118) & \scriptsize(0.016) & \scriptsize(0.018) & \scriptsize(0.084) & \scriptsize(0.020) \\
+\rowcolor{focus}\quad Minutes releases & $+0.000$ & $-0.109$ & $+0.008$ & $-0.008$ & $-0.013$ & $-0.006$ \\
+\rowcolor{focus} & \scriptsize(0.011) & \scriptsize(0.116) & \scriptsize(0.016) & \scriptsize(0.017) & \scriptsize(0.083) & \scriptsize(0.020) \\
+\quad Observations & 8,370 & 8,370 & 8,370 & 8,370 & 8,370 & 8,370 \\
+\midrule
+Events, statements & 38 & 38 & 38 & 38 & 38 & 38 \\
+Events, minutes releases & 38 & 38 & 38 & 38 & 38 & 38 \\
+Weekday-by-hour fixed effects & Yes & Yes & Yes & Yes & Yes & Yes \\
+Date fixed effects & Yes & Yes & Yes & Yes & Yes & Yes \\
+\bottomrule
+\end{tabular}

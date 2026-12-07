@@ -1,0 +1,25 @@
+% Stacked regression discontinuity in event time with common event-day slopes.
+% The jump at 14:00 has a constant, a size term and a direction term (05_estimation/02_rate_sign_usmpd.py, measure mps_me).
+% Observation counts come from 05_estimation/01_hourly_rd.py.
+% s = USMPD policy surprise over statement + press conference (Acosta et al. 2025, mps.csv ME), in bp.
+% Coefficients are per 10 bp.
+% SE = SD over 2,000 permutations of the surprises across meetings. Stars come from the same permutations.
+\begin{tabular}{l rr}
+\toprule
+ & Size $|s|$ & Direction $s$ \\
+ & (1) & (2) \\
+\midrule
+\multicolumn{3}{l}{\textit{A. Wallets}} \\
+\quad Circulating share & $+0.024$ & \cellcolor{focus}$+0.009$ \\
+ & \scriptsize(0.027) & \cellcolor{focus}\scriptsize(0.017) \\
+\quad Circulating value (log) & $+0.632$ & \cellcolor{focus}$-0.056$ \\
+ & \scriptsize(0.416) & \cellcolor{focus}\scriptsize(0.252) \\
+\quad Retained share & $-0.088^{*}$ & \cellcolor{focus}$+0.034$ \\
+ & \scriptsize(0.048) & \cellcolor{focus}\scriptsize(0.030) \\
+\quad Directed cycles (log) & $+0.486^{***}$ & \cellcolor{focus}$-0.105$ \\
+ & \scriptsize(0.145) & \cellcolor{focus}\scriptsize(0.087) \\
+\midrule
+Meetings & \multicolumn{2}{c}{38} \\
+Mean $|s|$ (bp) & \multicolumn{2}{c}{3.1} \\
+\bottomrule
+\end{tabular}

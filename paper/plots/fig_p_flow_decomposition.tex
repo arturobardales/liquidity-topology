@@ -1,0 +1,71 @@
+% Nonfloating placement keeps the decomposition diagram after its defining equation.
+\par\addvspace{\intextsep}
+\noindent\begin{minipage}{\linewidth}
+\captionsetup{type=figure}
+\centering
+\caption{Circulation, Relayed Value, and Net Absorption}
+\label{fig:flow_decomposition}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  nodebox/.style={circle,draw=black!65,fill=white,minimum size=6.5mm,inner sep=0pt,font=\small},
+  pay/.style={-{Stealth[length=2mm]},line width=0.8pt},
+  amt/.style={font=\small,fill=white,inner sep=1.2pt},
+  lab/.style={font=\small,align=center}
+]
+\path[use as bounding box] (-0.5,-2.1) rectangle (16,1.4);
+\begin{scope}
+  \node[lab] at (1.8,1.2) {(a) Observed transfers};
+  \node[nodebox] (a) at (0,0) {$A$};
+  \node[nodebox] (b) at (1.2,0) {$B$};
+  \node[nodebox] (c) at (2.4,0) {$C$};
+  \node[nodebox] (d) at (3.6,0) {$D$};
+  \draw[pay] (a)--node[amt,above]{\$2}(b);
+  \draw[pay] (b)--node[amt,above]{\$2}(c);
+  \draw[pay] (c)--node[amt,above]{\$1}(d);
+  \draw[pay] (c) to[bend left=55] node[amt,below]{\$1}(a);
+  \node[lab] at (1.8,-1.7) {Gross transfer value: \textbf{\$6}};
+\end{scope}
+\node[font=\Large] at (4.6,-0.35) {$=$};
+\begin{scope}[xshift=5.6cm]
+  \node[lab] at (1.8,1.2) {(b) Nettable circulation};
+  \node[nodebox] (a2) at (0,0) {$A$};
+  \node[nodebox] (b2) at (1.8,0) {$B$};
+  \node[nodebox] (c2) at (3.6,0) {$C$};
+  \draw[pay,plotverm] (a2)--node[amt,above]{\$1}(b2);
+  \draw[pay,plotverm] (b2)--node[amt,above]{\$1}(c2);
+  \draw[pay,plotverm] (c2) to[bend left=40] node[amt,below]{\$1}(a2);
+  \node[lab,text=plotverm] at (1.8,-1.7) {Three legs of \$1: \textbf{\$3}};
+\end{scope}
+\node[font=\Large] at (10.25,-0.35) {$+$};
+\begin{scope}[xshift=11.5cm]
+  \node[lab] at (1.8,1.2) {(c) Remaining payment chain};
+  \node[nodebox] (a3) at (0,0) {$A$};
+  \node[nodebox,draw=plotblue,fill=plotblue!10] (b3) at (1.2,0) {$B$};
+  \node[nodebox,draw=plotblue,fill=plotblue!10] (c3) at (2.4,0) {$C$};
+  \node[nodebox,draw=plotrule,fill=plotrule!15] (d3) at (3.6,0) {$D$};
+  \draw[pay,plotblue] (a3)--node[amt,above]{\$1}(b3);
+  \draw[pay,plotblue] (b3)--node[amt,above]{\$1}(c3);
+  \draw[pay,plotrule] (c3)--node[amt,above]{\$1}(d3);
+  \node[lab,text=plotblue] at (1.8,-1.35) {Relayed at $B$ and $C$: \textbf{\$2}};
+  \node[lab,text=plotrule] at (1.8,-1.85) {Net absorbed at $D$: \textbf{\$1}};
+\end{scope}
+\end{tikzpicture}
+}
+{\small
+
+\vspace{2mm}
+\[
+\underbrace{\$6}_{\text{gross transfer value}}
+=
+\underbrace{\color{plotverm}\$3}_{\text{nettable circulation}}
++
+\underbrace{\color{plotblue}\$2}_{\text{relayed value}}
++
+\underbrace{\color{plotrule}\$1}_{\text{net absorption}}.
+\]
+}
+\begin{note}
+Removing the \$1 cycle leaves a chain with \$1 on each leg. In this remaining chain, $B$ and $C$ each receive and send \$1, while $D$ receives \$1 and sends nothing. Arrows show aggregate transfer values within one observation interval; the diagram does not specify payment timing or funding needs.
+\end{note}
+\end{minipage}
+\par\addvspace{\intextsep}

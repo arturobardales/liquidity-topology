@@ -1,0 +1,49 @@
+% Owner networks only (rule, classifier). The three-network version with wallets is in the appendix.
+% Circulating share hour by hour after rate-only FOMC statements (row 1, 38 meetings from 2021)
+% and minutes releases (row 2, 45 releases from 2021): event-study coefficient by hour relative to 13:00, from
+% date and weekday-by-hour fixed effects against ordinary weekdays (05_estimation/07_fomc_hourly_event_study.py).
+% Band: 5-95% range for 2,000 random same-size sets of ordinary weekdays. Grey: 14:00 and 16:00.
+% Data: plots/data/p_fomc_hourly.csv (06_exhibits/06_figure_data.py).
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2, horizontal sep=0.5cm, vertical sep=0.5cm, xticklabels at=edge bottom, yticklabels at=edge left},
+  paper, width=7.0cm, height=4.0cm, xmin=8, xmax=19, ymin=-0.065, ymax=0.05, xtick={8,10,12,14,16,18},
+  xticklabels={08:00,10:00,12:00,14:00,16:00,18:00}, scaled y ticks=false,
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2, font=\scriptsize},
+  xticklabel style={font=\scriptsize, rotate=45, anchor=north east}, ylabel style={font=\footnotesize},
+  every axis title/.style={at={(0.5,1)}, anchor=south, font=\footnotesize, inner sep=3pt}]
+\nextgroupplot[title={Heuristic rule}, ylabel={Statement days}, legend style={at={(1.04,1.3)}, anchor=south, draw=none, fill=none, font=\footnotesize, /tikz/every even column/.append style={column sep=10pt}}, legend columns=2]
+  \draw[plotrule!50, line width=0.5pt] (axis cs:14,-0.065) -- (axis cs:14,0.05);
+  \draw[plotrule!50, line width=0.5pt] (axis cs:16,-0.065) -- (axis cs:16,0.05);
+  \draw[plotrule!55, line width=0.4pt] (axis cs:8,0) -- (axis cs:19,0);
+  \addplot[draw=none, name path=rulemeetlo, forget plot] table[col sep=comma,x=hour,y=rule_meet_lo] {plots/data/p_fomc_hourly.csv};
+  \addplot[draw=none, name path=rulemeethi, forget plot] table[col sep=comma,x=hour,y=rule_meet_hi] {plots/data/p_fomc_hourly.csv};
+  \addplot[fill=plotblue, fill opacity=0.14, draw=none] fill between[of=rulemeetlo and rulemeethi];
+  \addlegendentry{Ordinary weekdays, 90\% range}
+  \addplot[plotverm, line width=1.1pt, mark=*, mark size=1.1pt] table[col sep=comma,x=hour,y=rule_meet] {plots/data/p_fomc_hourly.csv};
+  \addlegendentry{Event days, coefficient}
+\nextgroupplot[title={Classifier owners}]
+  \draw[plotrule!50, line width=0.5pt] (axis cs:14,-0.065) -- (axis cs:14,0.05);
+  \draw[plotrule!50, line width=0.5pt] (axis cs:16,-0.065) -- (axis cs:16,0.05);
+  \draw[plotrule!55, line width=0.4pt] (axis cs:8,0) -- (axis cs:19,0);
+  \addplot[draw=none, name path=class99allmeetlo, forget plot] table[col sep=comma,x=hour,y=class99all_meet_lo] {plots/data/p_fomc_hourly.csv};
+  \addplot[draw=none, name path=class99allmeethi, forget plot] table[col sep=comma,x=hour,y=class99all_meet_hi] {plots/data/p_fomc_hourly.csv};
+  \addplot[fill=plotblue, fill opacity=0.14, draw=none, forget plot] fill between[of=class99allmeetlo and class99allmeethi];
+  \addplot[plotverm, line width=1.1pt, mark=*, mark size=1.1pt, forget plot] table[col sep=comma,x=hour,y=class99all_meet] {plots/data/p_fomc_hourly.csv};
+\nextgroupplot[, ylabel={Minutes releases}]
+  \draw[plotrule!50, line width=0.5pt] (axis cs:14,-0.065) -- (axis cs:14,0.05);
+  \draw[plotrule!50, line width=0.5pt] (axis cs:16,-0.065) -- (axis cs:16,0.05);
+  \draw[plotrule!55, line width=0.4pt] (axis cs:8,0) -- (axis cs:19,0);
+  \addplot[draw=none, name path=ruleminlo, forget plot] table[col sep=comma,x=hour,y=rule_min_lo] {plots/data/p_fomc_hourly.csv};
+  \addplot[draw=none, name path=ruleminhi, forget plot] table[col sep=comma,x=hour,y=rule_min_hi] {plots/data/p_fomc_hourly.csv};
+  \addplot[fill=plotblue, fill opacity=0.14, draw=none, forget plot] fill between[of=ruleminlo and ruleminhi];
+  \addplot[plotverm, line width=1.1pt, mark=*, mark size=1.1pt, forget plot] table[col sep=comma,x=hour,y=rule_min] {plots/data/p_fomc_hourly.csv};
+\nextgroupplot[]
+  \draw[plotrule!50, line width=0.5pt] (axis cs:14,-0.065) -- (axis cs:14,0.05);
+  \draw[plotrule!50, line width=0.5pt] (axis cs:16,-0.065) -- (axis cs:16,0.05);
+  \draw[plotrule!55, line width=0.4pt] (axis cs:8,0) -- (axis cs:19,0);
+  \addplot[draw=none, name path=class99allminlo, forget plot] table[col sep=comma,x=hour,y=class99all_min_lo] {plots/data/p_fomc_hourly.csv};
+  \addplot[draw=none, name path=class99allminhi, forget plot] table[col sep=comma,x=hour,y=class99all_min_hi] {plots/data/p_fomc_hourly.csv};
+  \addplot[fill=plotblue, fill opacity=0.14, draw=none, forget plot] fill between[of=class99allminlo and class99allminhi];
+  \addplot[plotverm, line width=1.1pt, mark=*, mark size=1.1pt, forget plot] table[col sep=comma,x=hour,y=class99all_min] {plots/data/p_fomc_hourly.csv};
+\end{groupplot}
+\end{tikzpicture}

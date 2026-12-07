@@ -1,0 +1,28 @@
+% Stacked regression discontinuity in event time with common event-day slopes.
+% The jump at 14:00 has a constant, a size term and a direction term (05_estimation/02_rate_sign_usmpd.py, measure mps_me).
+% Observation counts come from 05_estimation/01_hourly_rd.py.
+% s = USMPD policy surprise over statement + press conference (Acosta et al. 2025, mps.csv ME), in bp.
+% Coefficients are per 10 bp.
+% SE = SD over 2,000 permutations of the surprises across meetings. Stars come from the same permutations.
+\begin{tabular}{l rrrrr}
+\toprule
+ & Directed cycles (log) & Circulating share & Circulating value (log) & Share of cycles with legs $\ge$\$10k & Retained share \\
+ & (1) & (2) & (3) & (4) & (5) \\
+\midrule
+\multicolumn{6}{l}{\textit{A. Heuristic rule}} \\
+\quad Size $|s|$ & $+0.308^{***}$ & $+0.037$ & $+0.717^{*}$ & $+0.013$ & $-0.102^{**}$ \\
+ & \scriptsize(0.098) & \scriptsize(0.027) & \scriptsize(0.394) & \scriptsize(0.009) & \scriptsize(0.045) \\
+\quad Direction $s$ & $-0.070$ & $+0.002$ & $-0.098$ & $+0.003$ & $+0.036$ \\
+ & \scriptsize(0.063) & \scriptsize(0.017) & \scriptsize(0.252) & \scriptsize(0.006) & \scriptsize(0.028) \\
+\addlinespace[4pt]
+\multicolumn{6}{l}{\textit{B. Classifier owners}} \\
+\quad Size $|s|$ & $+0.234^{***}$ & $+0.105^{*}$ & $+0.483^{*}$ & $+0.004$ & $-0.038$ \\
+ & \scriptsize(0.079) & \scriptsize(0.058) & \scriptsize(0.274) & \scriptsize(0.004) & \scriptsize(0.058) \\
+\quad Direction $s$ & $-0.051$ & $+0.006$ & $-0.201$ & $-0.001$ & $+0.033$ \\
+ & \scriptsize(0.048) & \scriptsize(0.037) & \scriptsize(0.169) & \scriptsize(0.003) & \scriptsize(0.035) \\
+\midrule
+Observations (day-hours) & 8,370 & 8,370 & 8,370 & 8,370 & 8,370 \\
+Meetings & 38 & 38 & 38 & 38 & 38 \\
+Mean $|s|$ (bp) & 3.1 & 3.1 & 3.1 & 3.1 & 3.1 \\
+\bottomrule
+\end{tabular}

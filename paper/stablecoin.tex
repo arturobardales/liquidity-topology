@@ -1,0 +1,865 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{xurl}
+
+\usepackage[table]{xcolor}
+\usepackage{amsmath,amssymb,mathtools,hyperref,hanging,microtype,enumitem,subcaption,placeins,tikz,pgfplots,pgfplotstable,threeparttable,booktabs}
+\usepackage{adjustbox}
+\newcommand{\vsev}[1]{#1}
+\usetikzlibrary{
+    positioning,
+    arrows.meta,
+    backgrounds,
+    shapes.geometric,
+    backgrounds,
+    bending,
+    calc
+}
+\usepgfplotslibrary{groupplots,dateplot,statistics,fillbetween}
+\pgfdeclarelayer{background}
+\pgfsetlayers{background,main}
+\usepackage[authoryear, round]{natbib}
+
+\pgfplotsset{compat=1.18}
+\hypersetup{hidelinks,pdftitle={The Liquidity Topology of Payment Networks: Stablecoins and Monetary Policy},pdfauthor={Anton Badev and Arturo Bardales}}
+
+\definecolor{plotblue}{HTML}{0072B2}
+\colorlet{focus}{plotblue!9}
+\newcommand{\refcheck}{\textcolor{red}{\textsuperscript{[check]}}}   % reference details still to verify   % shading of the estimates of interest in tables
+\newcommand{\stub}[1]{\textcolor{plotverm}{[\textit{To write: #1}]}}   % placeholder for author prose
+\definecolor{plotverm}{HTML}{D55E00}
+\definecolor{plotgrid}{HTML}{E6E6E6} % unused; kept for restoring a grid
+\definecolor{plotrule}{HTML}{5A5A5A}
+
+\tikzset{
+  wal/.style={circle, draw=plotrule, fill=white, line width=0.5pt,
+              minimum size=7.5mm, inner sep=0pt, font=\small},
+  hub/.style={wal, fill=plotblue!18, draw=plotblue, line width=0.7pt},
+  flow/.style={-{Stealth[length=2.2mm]}, draw=plotblue, line width=0.9pt},
+  flowdim/.style={-{Stealth[length=2.0mm]}, draw=plotrule!60, line width=0.6pt},
+  netted/.style={-{Stealth[length=2.2mm]}, draw=plotverm, line width=1.4pt},
+  amt/.style={font=\scriptsize, inner sep=1.4pt, fill=white},
+  panlab/.style={font=\small\bfseries},
+  sink/.style={hub},
+  idle/.style={-{Stealth[length=2.0mm]}, draw=plotrule!30, line width=0.5pt,
+               dash pattern=on 2pt off 2pt},
+  bal/.style={font=\scriptsize},
+  wal2/.style={circle, draw=plotrule, fill=white, line width=0.4pt,
+              minimum size=2.4mm, inner sep=0pt},
+  cyc/.style={circle, draw=plotverm, fill=plotverm!35, line width=0.6pt,
+              minimum size=2.9mm, inner sep=0pt},
+  srcn/.style={diamond, draw=plotblue, fill=plotblue!25, line width=0.6pt,
+               minimum size=2.9mm, inner sep=0pt},
+  dwn/.style={circle, draw=plotrule, fill=white, line width=0.45pt,
+              minimum size=2.6mm, inner sep=0pt},
+  cycn/.style={rectangle, draw=plotverm, fill=plotverm!35, line width=0.6pt,
+               minimum size=2.6mm, inner sep=0pt},
+  bigflow/.style={-{Stealth[length=2.4mm,width=1.7mm]}, draw=plotblue, line width=0.8pt},
+  subflow/.style={-{Stealth[length=2.0mm,width=1.4mm]}, draw=plotblue!70, line width=0.55pt},
+  cycedge/.style={-{Stealth[length=2.0mm,width=1.4mm]}, draw=plotverm, line width=0.75pt},
+  recedge/.style={{Stealth[length=2.0mm,width=1.4mm]}-{Stealth[length=2.0mm,width=1.4mm]},
+                  draw=plotverm, line width=0.75pt, dash pattern=on 2pt off 1.6pt},
+  frauded/.style={circle, draw=plotverm, fill=plotverm!55, line width=0.6pt,
+                  inner sep=0pt},
+  egoout/.style={-{Stealth[length=2.0mm]}, draw=plotblue, line width=0.8pt},
+  egoin/.style={-{Stealth[length=2.0mm]}, draw=plotverm, line width=0.8pt},
+  egoside/.style={-{Stealth[length=1.3mm]}, draw=plotrule!45, line width=0.4pt},
+}
+
+\pgfplotsset{
+  paper/.style={
+    axis line style={draw=plotrule, line width=0.4pt},
+    tick label style={font=\footnotesize},
+    label style={font=\footnotesize},
+    title style={font=\footnotesize},
+    legend style={font=\footnotesize, draw=none, fill=none,
+                  legend columns=-1, /tikz/every even column/.append style={column sep=8pt}},
+    axis lines*=left,
+    grid=none,
+    tick style={draw=plotrule, line width=0.3pt},
+    tick align=outside,
+    enlarge x limits=0.03,
+    enlarge y limits=0.06,
+    ylabel near ticks, xlabel near ticks,
+    scaled ticks=false,
+    /pgf/number format/.cd,
+      set thousands separator={,}, set decimal separator={.},
+    /pgfplots/.cd,
+  },
+  ser one/.style   ={plotblue, line width=0.7pt, mark=*, mark size=0.8pt,
+                     mark options={fill=plotblue, draw=plotblue, solid}},
+  ser two/.style   ={plotverm, line width=0.7pt, dash pattern=on 3pt off 2pt,
+                     mark=square*, mark size=0.8pt,
+                     mark options={fill=plotverm, draw=plotverm, solid}},
+  ser one alt/.style={plotblue, line width=0.7pt, dash pattern=on 3pt off 2pt},
+  ser two alt/.style={plotverm, line width=0.7pt, dash pattern=on 3pt off 2pt},
+  plain one/.style ={plotblue, line width=0.7pt},
+  plain two/.style ={plotverm, line width=0.7pt},
+  box before/.style={draw=plotblue, fill=plotblue!22, line width=0.4pt},
+  box after/.style ={draw=plotverm, fill=plotverm!22, line width=0.4pt},
+  boxstyle/.style={boxplot/draw direction=y, boxplot/box extend=0.3,
+                   boxplot/every median/.style={line width=0.7pt}},
+}
+
+\newcommand{\ruleat}[1]{%
+  \draw[draw=plotrule, dashed, line width=0.4pt]
+    ({rel axis cs:0,0} -| {axis cs:#1,0}) -- ({rel axis cs:0,1} -| {axis cs:#1,0});}
+\newcommand{\votelines}{\ruleat{2025-05-19}\ruleat{2025-06-17}}
+
+\newcommand{\boxrow}[3]{%
+  \pgfplotstablegetelem{#2}{pos}\of#1\edef\bxpos{\pgfplotsretval}%
+  \pgfplotstablegetelem{#2}{lw}\of#1\edef\bxlw{\pgfplotsretval}%
+  \pgfplotstablegetelem{#2}{q1}\of#1\edef\bxqa{\pgfplotsretval}%
+  \pgfplotstablegetelem{#2}{med}\of#1\edef\bxmd{\pgfplotsretval}%
+  \pgfplotstablegetelem{#2}{q3}\of#1\edef\bxqc{\pgfplotsretval}%
+  \pgfplotstablegetelem{#2}{uw}\of#1\edef\bxuw{\pgfplotsretval}%
+  \edef\next{\noexpand\addplot[#3, boxplot prepared={draw position=\bxpos,
+      lower whisker=\bxlw, lower quartile=\bxqa, median=\bxmd,
+      upper quartile=\bxqc, upper whisker=\bxuw}] coordinates {};}\next}
+
+\definecolor{heatcol}{HTML}{0072B2}
+\newcommand{\heatmin}{0}
+\newcommand{\heatmax}{37}
+\pgfplotstableset{
+  heatcell/.style={
+    column type={r},
+    assign cell content/.code={%
+      \ifnum\pgfplotstablerow<0
+        \pgfkeyssetvalue{/pgfplots/table/@cell content}{##1}%
+      \else
+        \pgfmathparse{max(0,min(100,100*(##1-\heatmin)/(\heatmax-\heatmin)))}%
+        \pgfkeyssetevalue{/pgfplots/table/@cell content}{%
+          \noexpand\cellcolor{heatcol!\pgfmathresult!white}%
+          \noexpand\pgfmathprintnumber[fixed, fixed zerofill, precision=2]{##1}}%
+      \fi
+    },
+  },
+  heattable/.style={
+    col sep=comma,
+    every head row/.style={after row=\midrule},
+    every last row/.style={after row=\bottomrule},
+    columns/bin/.style={string type, column name={Tie strength}, column type={l}},
+  },
+}
+
+\definecolor{heatneg}{HTML}{D55E00}
+\newcommand{\heatzmax}{40}
+\pgfplotstableset{
+  heatcellz/.style={
+    column type={r},
+    assign cell content/.code={%
+      \ifnum\pgfplotstablerow<0
+        \pgfkeyssetvalue{/pgfplots/table/@cell content}{##1}%
+      \else
+        \pgfmathparse{min(100,abs(##1)/\heatzmax*100)}%
+        \edef\heatmag{\pgfmathresult}%
+        \pgfmathparse{(##1)<0 ? 1 : 0}%
+        \ifdim\pgfmathresult pt>0.5pt
+          \pgfkeyssetevalue{/pgfplots/table/@cell content}{%
+            \noexpand\cellcolor{heatneg!\heatmag!white}%
+            \noexpand\pgfmathprintnumber[fixed, precision=1, print sign]{##1}}%
+        \else
+          \pgfkeyssetevalue{/pgfplots/table/@cell content}{%
+            \noexpand\cellcolor{heatcol!\heatmag!white}%
+            \noexpand\pgfmathprintnumber[fixed, precision=1, print sign]{##1}}%
+        \fi
+      \fi
+    },
+  },
+}
+
+\newcommand{\heatrmid}{1}
+\newcommand{\heatrmax}{1.4}
+\pgfplotstableset{
+  heatcellr/.style={
+    column type={r},
+    assign cell content/.code={%
+      \ifnum\pgfplotstablerow<0
+        \pgfkeyssetvalue{/pgfplots/table/@cell content}{##1}%
+      \else
+        \pgfmathparse{min(100,abs((##1)-\heatrmid)/(\heatrmax-\heatrmid)*100)}%
+        \edef\heatmag{\pgfmathresult}%
+        \pgfmathparse{(##1)<\heatrmid ? 1 : 0}%
+        \ifdim\pgfmathresult pt>0.5pt
+          \pgfkeyssetevalue{/pgfplots/table/@cell content}{%
+            \noexpand\cellcolor{heatneg!\heatmag!white}%
+            \noexpand\pgfmathprintnumber[fixed, precision=2]{##1}}%
+        \else
+          \pgfkeyssetevalue{/pgfplots/table/@cell content}{%
+            \noexpand\cellcolor{heatcol!\heatmag!white}%
+            \noexpand\pgfmathprintnumber[fixed, precision=2]{##1}}%
+        \fi
+      \fi
+    },
+  },
+}
+
+\newenvironment{note}
+  {\par\addvspace{\medskipamount}%
+   \footnotesize
+   \setlength{\parindent}{0pt}%
+   \settowidth{\hangindent}{\itshape Note:\ }%
+   \hangafter=1
+   \raggedright\noindent\textit{Note:}\ \ignorespaces}
+  {\par\addvspace{\medskipamount}}
+
+\title{The Liquidity Topology of Payment Networks: \\
+Stablecoins and Monetary Policy}
+\author{Anton Badev \\ Board of Governors \and Arturo Bardales \\ Board of Governors}
+
+\date{October 24, 2026\\[0.5em]
+{\small [Preliminary]}}
+
+\begin{document}
+
+\maketitle
+\begin{abstract}
+We model the stablecoin payment system as a directed graph, revealing its self-funding and circulating capacity. We study 3.4 billion USDT and USDC transfers worth \$27 trillion on Tron from January 2020 to July 2026. We track directed cycles and maximum circulation on the graph, and the persistence of these structures across filtrations of time and payment value. We relate value on directed cycles to value that can be netted\footnote{Netting entails simplifying a series of payments to only the value necessary to achieve counterparties' net positions after payment, within a particular window of time.}. We also estimate the payment network itself---using a heuristic rule and statistical classifier, we infer wallet ownership and present results for both aggregations. The nettable share is approximately 6 percent under a conservative ownership heuristic and 50 percent under a CatBoost classifier. Nevertheless, relative to real-time gross settlement\footnote{Payments settle individually as they occur, with incoming receipts available to fund subsequent payments.}, hourly netting reduces daily funding requirements by only 2--4 percent and daily netting by 20--30 percent. We examine how netting capacity responds to monetary policy announcements using a regression discontinuity in time. Across 38 FOMC statements without balance-sheet announcements, we find that the nettable share increases by 2.7 and 5.2 percentage points under the respective aggregation methods, with the latter estimate marginally significant. Nettable value rises by 32--42 percent, compared with an imprecisely estimated 13--16 percent increase in gross transfer value. Directed cycles become more numerous, responding more to the magnitude than the direction of policy surprises. The increase in nettable value is concentrated among large participants and custodial addresses. Minutes releases show no robust response.
+\end{abstract}
+
+\vspace{0.5cm}
+\textbf{Keywords:} Payment networks, stablecoins, liquidity, maximum circulation, monetary policy, FOMC communication, persistent homology
+
+\clearpage
+
+\section{Introduction}
+\label{sec:intro}
+
+Dollar stablecoins represent an emergent digital payment rail, settling more than a trillion dollars a month on public blockchains and moving dollars across borders and between cryptocurrency venues (\href{https://www.forbes.com/sites/digital-assets/2026/07/27/the-stablecoin-market-shrank-for-the-first-time-in-four-years-watch-the-volumes-instead/}{\textit{Forbes}}, \citeyear{kapron2026stablecoin}). However, the economics of a payment system depend not only on the volume and value of its payments but also on the nature of settlement. If payments offset one another, little outside funding is needed; if payments never offset, the system needs funding in proportion to its volume. Those needs also depend on who pays whom, when receipts become available, and whether offsetting obligations can be netted. Netting entails simplifying a series of payments to only the value necessary to achieve counterparties' net positions after payment. Such relationships are well studied in wholesale payment systems \citep{Badev_etall_FedWire_2021,Kabadjova_etall_IntradayLiquidity_2023}, but stablecoins have thus far lacked similar inquiry.
+
+Figure~\ref{fig:intro_payments} illustrates how payment direction and the reuse of receipts affect funding needs. If $A$ owes \$1 to $B$ and $B$ owes \$1 to $C$, the same dollar can settle both obligations sequentially. If $C$ also owes \$1 to $A$, the three obligations form a directed payment cycle and can, in principle, be netted in full. The cycle contains \$3 of nettable transfer value, but sequential settlement requires only \$1 if recipients reuse incoming funds. Netting therefore eliminates \$3 of transfers but saves only \$1 of funding.\footnote{\citet{arseneau2025central} distinguish four levels of liquidity needs---intraday, business-as-usual overnight, stress-related temporary, and emergency---and review the corresponding central bank facilities across nine jurisdictions, including the United States. The liquidity savings discussed here concern intraday needs: the funds required to bridge timing differences between incoming and outgoing payments.} We use graph topology to measure netting opportunities.
+
+\input{plots/fig_p_intro_payments.tex}
+
+We study every USDT and USDC transfer on Tron from January 2020 to July 2026: 3.4 billion transfers worth \$27 trillion. Critically, measuring liquidity saving relies on observing payments between financial entities, but the blockchain is pseudonymous. Crypto exchanges and custodians manage transactions for many users and can control millions of addresses, and transfers among their own addresses are bookkeeping, not payments. We therefore construct two networks of inferred owners. A conservative heuristic rule groups addresses that forward funds to a common central address. A CatBoost\footnote{A popular, off-the-shelf gradient-boosted decision tree machine learning library for various prediction tasks.} classifier trained on address-pair characteristics groups many more, and we validate its predictions using addresses whose owners appear on the U.S. Treasury's Office of Foreign Assets Control (OFAC) sanctions list.\footnote{Training labels are inferred from deposit-address transfers. OFAC-listed addresses are held out to validate predictions for same-party versus different-party address pairs. Candidate pairs scoring at least 0.99 are linked into inferred owner groups.} Comparing the two shows how sensitive our results are to ownership assumptions.
+
+We find that nettable transfer value is an economically significant portion of liquidity, \$34 to \$105 million an hour in 2024--2026, but its share of value transferred between owners depends heavily on ownership assumptions. Under the heuristic rule, the median hourly nettable share is 6 percent, and most value is instead relayed or absorbed by net receivers. Under the classifier, it is 52 percent, and transfers are much more cyclic.\footnote{Each share uses transfer value between inferred owners under the corresponding method as its denominator.} The difference comes from how the two methods identify within-owner transfers: the heuristic rule classifies 13.5 percent of transfers and 10.0 percent of transfer value as within-owner, compared with 23.4 and 64.5 percent under the classifier. Thus, ownership assumptions affect both the amount of value transferring between counterparties and the share of that value that can be netted.
+
+\begingroup
+\clubpenalty=10000
+Despite the large nettable share, netting saves little funding once real-time settlement already reuses incoming receipts. Across ownership methods and periods, hourly netting saves 2 to 4 percent of daily funding needs, and daily netting roughly 20 to 30 percent. In 2024--2026, hourly netting saves 3.6 percent under the heuristic rule and 2.9 percent under the classifier, and daily netting 28 and 18 percent, leaving about 72 and 82 percent of real-time funding to cover end-of-day net payments. Hourly netting captures only a small share of the savings available over longer settlement windows.
+\par\endgroup
+
+FOMC statements temporarily increase nettable value and the number of directed payment cycles; minutes releases show no robust response. We examine 38 Federal Open Market Committee (FOMC) statements without balance-sheet announcements and the 38 minutes releases of the same meetings from 2021 onward.\footnote{FOMC statements announce policy decisions immediately after each meeting and briefly explain their rationale. Minutes, released three weeks later, provide a more detailed account of the deliberations, including participants' assessments of economic conditions and policy alternatives. We examine payment-network responses to these two releases separately.} Our regression discontinuity design estimates the jump at the 14:00 release relative to the usual change at that time on ordinary weekdays, allowing for event-day trends. After statements, the hourly nettable share rises by 2.7 percentage points under the heuristic rule, nearly half its median level, and by a marginally significant 5.2 percentage points under the classifier. Minutes releases show no significant 14:00 discontinuity in the nettable share or directed-cycle counts. Gross transfer value rises by an imprecisely estimated 13 to 16 percent, while nettable value rises by 32 to 42 percent. Notably, our analysis detects changes in the payment network and liquidity topology even when aggregate transfer counts and value show no statistically significant response.
+
+\begingroup
+\clubpenalty=10000
+\widowpenalty=10000
+The statement response is fast, short-lived, and concentrated among large participants. Directed-cycle counts rise by about 6 to 9 percent. Cycle counts increase within five to fifteen minutes, before the press conference begins at 14:30, and the increase fades within one to two hours. The nettable-share response persists when ties below \$10,000 are excluded and is concentrated among large participants and custodial addresses.
+\par\endgroup
+
+Larger interest-rate movements around FOMC meetings are associated with larger increases in our measure of payment cycles under both ownership constructions. The association with the direction of these movements is not statistically significant. Together with the concentration among large and custodial participants, this pattern is consistent with intermediaries rebalancing their stablecoin holdings across trading venues, although it does not identify a unique transmission channel.
+
+We develop settlement metrics for stablecoin payments that distinguish nettable transfer value from funding savings after accounting for the reuse of incoming receipts. We decompose payment flows into circulation, relayed value, and absorption, and characterize directed payment cycles by the flow values supporting them and the time needed for them to form. Additionally, we examine topology on the ownership network rather than the wallet network.
+
+\subsection{Literature Review}
+\label{sec:lit}
+
+Our study contributes to four related strands of literature. First, research on the liquidity of payment systems shows that incoming funds can be used to make outgoing payments \citep{mcandrews2000timing}, liquidity-saving mechanisms can benefit welfare even absent netting \citep{martin2008liquidity}, and precautionary hoarding can propagate through a payment system \citep{afonso2011precautionary}. Digital settlement technologies offer further possibilities: \citet{carapella2023tokenization} discuss programmable liquidity-saving mechanisms in tokenized asset markets, while \citet{antinolfi2022transparency} examine how clearing arrangements affect risk sharing, information acquisition, and collateral requirements. We measure the same objects in a payment system without a central bank account.
+
+Second, our study relates to research on stablecoin design and financial intermediation. \citet{baughman2022stable} describe stablecoin issuance, transfers, redemption, and stabilization mechanisms. \citet{azar2024financial} examine funding vulnerabilities and interconnectedness in the digital-asset ecosystem, and \citet{carapella2026stablecoins} emphasize the growing complexity of stablecoin intermediation chains and vertical integration. Related work studies stablecoins' links to bank deposits \citep{liao2022stablecoins} and money market funds \citep{aldasoro2024stablecoins}. We complement this work with evidence on payment flows among inferred owners. Estimating ownership in digital payment systems has scant literature, although we take inspiration from \citet{victor2020address}.
+
+Third, we connect research on cryptocurrency-network structure with topological network analysis. \citet{saengchote2023network} find that Ethereum token transfers resemble traditional financial networks, and \citet{rosa2021tether} characterize the Tether transfer network. Persistent homology has been applied to collaboration networks \citep{carstens2013persistent} and a Bitcoin trust network \citep{bergomi_2023}, while \citet{turkes2022effectiveness} and \citet{wu2025graphical} study what persistent homology detects and how to model it. We construct direction-aware persistence measures that detect tangible, economically meaningful changes invisible to conventional metrics.
+
+Finally, our study contributes to research on cryptocurrency responses to policy news. \citet{auer2018regulating} and \citet{feinstein2021impact} examine responses to regulatory news, with differing findings for prices and trading activity. \citet{karau2023monetary} studies Bitcoin price responses to monetary policy announcements. We examine how central bank communication changes the pattern of stablecoin payments among inferred owners. Studying statements and minutes separately, we document a statement-related increase in nettable payment flows and directed-cycle counts, with weaker responses in aggregate transfer counts and value.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:data} describes the data, institutional background, and network construction. Section~\ref{sec:homology} introduces the network measures. Section~\ref{sec:strategy} sets out the settlement benchmarks and event-study strategy, Section~\ref{sec:analysis} presents the empirical results, and Section~\ref{sec:conclusion} concludes.
+
+\section{Institutional Setting and Data}
+\label{sec:institutional}
+\label{sec:overview}
+\label{sec:data}
+
+This section describes the institutional setting and the construction of the payment network from stablecoin transaction data. We use transaction-level records from the Tron blockchain and focus on transfers of USDT and USDC.
+
+\subsection{Stablecoins}
+\label{sec:stablecoins}
+
+Stablecoins are cryptocurrencies designed to maintain a stable value relative to a reference asset, most commonly the U.S.\ dollar. Unlike cryptocurrencies such as Bitcoin, whose market value can fluctuate substantially, dollar-denominated stablecoins are intended to provide a digital representation of the dollar that can be transferred directly over a blockchain. This makes them potentially useful not only as speculative assets, but also as a payment instrument, particularly for cross-border transactions and for users seeking access to dollar-denominated assets \citep{baughman2022stable,adachi2022stablecoins,carapella2026stablecoins}.
+
+The two largest dollar stablecoins are Tether (USDT) and USD Coin (USDC). They are issued by Tether Limited and Circle, respectively, and together account for the large majority of outstanding stablecoin value. A common use case is the transfer of dollar-denominated value across borders, particularly where access to traditional dollar payment rails is costly or limited.
+
+USDT and USDC can be transferred over several blockchains. Our analysis focuses on transfers recorded on the Tron blockchain. A blockchain provides a public ledger recording transfers between blockchain addresses.
+
+\subsection{Monetary Policy and QT}
+\label{sec:monetary}
+
+We examine how the stablecoin payment network responds to monetary policy announcements---FOMC statements and minutes releases. Statements are released at 14:00 New York time, and the Fed Chair's press conferences begin at 14:30. Minutes summarize the meeting's deliberations and are released at 14:00 three weeks later. Our sample contains 51 scheduled meetings from January 2020 to June 2026: 6 with balance-sheet announcements and 45 without. The six are the tapering of asset purchases and announcements on quantitative tightening (QT). We exclude the meetings with balance-sheet announcements, since the learning around balance-sheet news is substantively different from that around a regular rate decision. Our event sample consists of the 38 rate-only meetings from 2021 onward. The statements never mention crypto explicitly, but the minutes of 13 meetings from July 2021 onward do, usually in connection with stablecoin run risk and opacity.
+
+We measure monetary policy surprises at FOMC meetings with the U.S. Monetary Policy Event-Study Database of the Federal Reserve Bank of San Francisco \citep{acosta2025financial}. The database records intraday changes in money-market futures rates around each FOMC announcement. The surprise is the first principal component of these changes over the statement and press conference, scaled such that a one-basis-point surprise moves the one-year Treasury yield by one basis point on average. The data covers all 38 rate-only meetings from 2021, with a mean absolute value of 3.1 basis points. We use this measure throughout: every result that relates outcomes to the size or direction of monetary policy news, including the intraday estimates, uses the same surprise, and we do not use close-to-close yield changes or other surprise measures.
+
+The response to monetary policy news can reveal how stablecoin activity connects to conventional financial markets. In particular, a response of holdings to the direction of monetary policy surprises would be consistent with sensitivity to the opportunity cost of holding a token that pays no issuer interest. The GENIUS Act, signed into law on July 18, 2025, prohibits issuers from paying interest or yield solely for holding, using or retaining tokens.\footnote{\href{https://www.govinfo.gov/content/pkg/PLAW-119publ27/html/PLAW-119publ27.htm}{Public Law 119--27, Section 4(a)(11)}.} Some exchanges or other services may nevertheless offer holding-related rewards.\footnote{\href{https://news.bloombergtax.com/tax-insights-and-commentary/us-fight-to-regulate-stablecoin-is-a-tax-and-economics-problem}{``US Fight to Regulate Stablecoin Is a Tax and Economics Problem,'' \textit{Bloomberg}}} The relevant opportunity cost can therefore differ across holders.
+
+\subsection{Transactions and Wallets}
+\label{sec:transactions_wallets}
+
+We source the data from Google Cloud's BigQuery Public Datasets, which provide public transaction records for the Ethereum and Tron blockchains. We restrict attention to transfers of the two principal dollar-denominated stablecoins in our sample, USDT and USDC. The underlying records are token-transfer events: for each transfer, the sending and receiving addresses, the amount, the token, the transaction hash, and the block number and timestamp. Appendix~\ref{app:blockchain_background} provides additional technical background on these blockchain objects.
+
+The basic observational unit is a blockchain address, which we call a \emph{wallet} for brevity. An \emph{inferred owner} is a group of addresses assigned to the same controlling entity by one of our ownership methods. Addresses may belong to service providers that hold accounts and manage funds for users, such as exchanges and custodians, to individuals, or to smart contracts and other services. Since pseudonymity is a stated goal and benefit of crypto transactions, a common recommendation is to use a new wallet address for every transfer \citep{nakamoto2008bitcoin}. Each transfer records a sending address, a receiving address and a token quantity. We express quantities at the one-dollar peg of USDT and USDC. Note that this convention does not adjust transfer values for temporary departures from the peg.
+
+\subsection{Ownership Consolidation and Sample Construction}
+\label{sec:sample_construction}
+
+We focus on Tron, a leading network for stablecoin payments, with estimated payment value in 2025 roughly ten times that on Ethereum \citep{artemis2025payments,batra2026stablecoin}. Our sample covers every USDT and USDC transfer on Tron from January 1, 2020 to July 18, 2026. It contains 2,391 days, 3.41 billion transfers and \$26.99 trillion. We exclude zero-value transfers and transfers from an address to itself. Stablecoin activity on Tron is almost entirely USDT. The limited presence of USDC on Tron reflects Circle's discontinuation of USDC support on the Tron blockchain in February 2024.
+
+Our main results use two networks of inferred owners. The conservative heuristic rule groups a central address with at least ten deposit addresses that have sent funds only to it and, on at least one day, forwarded at least 90 percent of that day's receipts. The statistical classifier uses a CatBoost model, trained on ownership labels inferred from deposit-address behavior, to score address pairs for common ownership based on their transfer timing, amounts, funding sources, and counterparties. Transfers within inferred owner groups account for 13.5 percent of transfers and 10.0 percent of value under the heuristic rule, compared with 23.4 percent and 64.5 percent, respectively, under the statistical classifier. We retain all addresses but omit transfers within each inferred owner when constructing the corresponding network.\footnote{The companion paper \emph{Stablecoin Payments on Tron: Payments, Balances, and Available Liquidity} by \citet*{badev2026stablecoinpayments} examines in greater detail the volume and value metrics under the various ownership consolidation algorithms.}
+Both ownership methods use full transfer histories and treat ownership as fixed over the sample. The classifier uses 28 address-pair features and weakly supervised labels; its five-fold collector-grouped cross-validation AUC is 0.92 and its held-out OFAC-pair AUC is 0.86. Scores are not calibrated probabilities. Linking candidate pairs above the 0.99 threshold into connected components can produce transitive overmerging: the largest component contains 10.4 million addresses. The two constructions are sensitivity checks, not formal bounds on true ownership.
+\section{Network Measures}
+\label{sec:homology}
+
+\subsection{Stablecoin Transfers as a Directed Graph}
+\label{sec:digraph}
+
+For each observation window, we represent stablecoin payment flows as a directed graph, $G=(V,E)$. Nodes represent inferred owners in the main analysis and individual addresses in the address-level comparison. A directed edge $i\rightarrow j$ records transfers from payer $i$ to recipient $j$ during the window. Transfers within a node are excluded.
+
+Let $\tau_{ijt}$ denote the total dollar value transferred from node $i$ to node $j$ at time $t$, and let $\mathcal{T}$ denote the observation interval, such as an hour. The aggregate value of the directed payment tie over this interval is
+\[
+w_{ij}
+=
+\sum_{t\in\mathcal{T}} \tau_{ijt},
+\]
+where the sum runs over transfer times within $\mathcal{T}$. This value may comprise one transfer or many: a tie exceeding \$10,000 need not contain any individual transfer exceeding \$10,000.
+
+\subsection*{Segmenting Transfer Networks}
+\label{sec:tie_strength}
+
+For a dollar threshold $q$, we retain payment ties with aggregate transfer value of at least $q$:
+\[
+E(q)
+=
+\{(i,j)\in E:w_{ij}\geq q\},
+\qquad
+G(q)=(V,E(q)).
+\]
+
+Lowering the threshold from \$1 million to \$1 progressively adds ties carrying smaller aggregate values, producing a nested sequence of networks
+\[
+G(q_1)\subseteq G(q_2)\subseteq\cdots\subseteq G(q_L),
+\qquad
+q_1>q_2>\cdots>q_L.
+\]
+
+This construction provides the filtration used in the directed-cycle analysis in Section~\ref{sec:persistent_homology}.
+
+\subsection{Netting and Liquidity}
+\label{sec:paymentnetwork}
+
+Nettable value measures the gross payment flows that could be offset while leaving each participant's net payment unchanged. Funding savings measure the reduction in funds needed to settle payments relative to a specified settlement benchmark. These quantities differ because incoming receipts can already fund subsequent payments, including along paths that do not form a cycle.
+
+\input{plots/fig_p_netting.tex}
+
+\FloatBarrier
+
+Figure~\ref{fig:bilateral} illustrates bilateral netting: opposing payments between two participants are offset, and only their net payment is settled. A \emph{directed payment cycle} is a closed path through distinct participants that returns to its starting point. The amount that can be offset on each leg is limited by the smallest payment flow in the cycle. In Figure~\ref{fig:cycle}, this amount is \$16,900. Across three legs, nettable value is therefore \$50,700, approximately 0.37 percent of the \$13.82 million transferred. Although every tie belongs to a cycle, only a small portion of total transfer value can be offset.
+
+Let $W$ denote gross transfer value over the observation interval. We measure nettable value as the \emph{maximum circulation}, $C^*$: the largest total flow that can be removed from the observed payment ties while preserving every participant's net payment. The amount removed from each tie cannot exceed its observed value, and each participant must have equal amounts removed from incoming and outgoing flows:
+\[
+C^*=\max_f\sum_{e\in E} f_e,
+\qquad 0\leq f_e\leq w_e,\qquad
+\sum_{j:(j,v)\in E}f_{jv}=\sum_{j:(v,j)\in E}f_{vj}\quad\text{for every }v.
+\]
+The nettable share is $C^*/W$. This measure counts the gross value of the payment legs that could be cancelled.
+
+Let $\mathrm{in}_v$ and $\mathrm{out}_v$ denote node $v$'s total receipts and payments over the interval. The difference $\mathrm{in}_v-\mathrm{out}_v$ is its net receipt, not its total balance. The sum of positive net debits equals the sum of positive net receipts. It is the funding required to settle the interval's final net positions in a single batch and a lower bound on funding under the observed payment sequence. We express this benchmark as a share of gross transfer value, $1-\eta$, by defining
+\[
+\eta = 1 - \frac{\sum_v \max(\mathrm{in}_v - \mathrm{out}_v,\,0)}{W}.
+\]
+Since $C^*/W\leq\eta$, gross transfer value decomposes exactly as
+\[
+1 = \underbrace{\frac{C^*}{W}}_{\text{circulating}}
+  + \underbrace{\left(\eta-\frac{C^*}{W}\right)}_{\text{relayed}}
+  + \underbrace{(1-\eta)}_{\text{absorbed}}.
+\]
+
+The three shares distinguish nettable circulation, relayed value, and net absorption. Throughout, ``circulating value'' means maximum feasible circulation. $\eta$ is not the percentage funding saving relative to real-time settlement.
+
+Figure~\ref{fig:flow_decomposition} illustrates this decomposition for a network containing both a directed cycle and a payment chain.
+\input{plots/fig_p_flow_decomposition.tex}
+
+\subsection{Directed Payment Cycles: Value and Time}
+\label{sec:persistent_homology}
+
+We characterize directed payment cycles by the size of the payment flows supporting them and the time needed for them to form. A filtration by payment size (Section~\ref{sec:vr}) shows whether netting opportunities exist predominantly in small or large payments; a filtration by time (Section~\ref{sec:temporal}) indicates how long positions must stay open before a cycle forms and can be netted.
+
+Our main cycle measures use strongly connected components (SCCs), maximal sets of vertices within which every vertex is reachable from every other vertex along directed paths.
+
+\subsubsection{Value Persistence}
+\label{sec:vr}
+
+For the value filtration, we begin with the largest aggregate tie values and lower the threshold $q$ to admit smaller ties. A particular directed cycle appears when its smallest tie enters. That tie limits the amount that can circulate around the cycle, although cycles that share edges may compete for the same capacity. Adding ties cannot destroy a directed cycle. At threshold $q$, define
+\[
+b_1(q)=\sum_s(E_s-V_s+1),
+\]
+where the sum runs over the non-trivial SCCs of $G(q)$ and $E_s,V_s$ are their edge and vertex counts. This is the dimension of the cycle space within those SCCs, which admits a basis of directed cycles. It counts independent cyclic structures, not all distinct routes around the graph. We refer to it as the directed-cycle count to distinguish it from flag-complex homology. For example, $A\to B\to C$ and $A\to D\to C$ alone contribute no directed cycle, because neither path returns to $A$.
+
+We report $b_1(0)$, the ratio $b_1(10{,}000)/b_1(0)$, and the median threshold at which independent cycles appear. Writing $C^*(q)$ for maximum circulation on $G(q)$, we also report $C^*(10{,}000)/C^*(0)$, the fraction of circulation retained after ties below \$10,000 are removed. The \$10,000 threshold provides an interpretable comparison: in a typical hour it removes about 95 percent of independent cycles while retaining about 80 percent of circulation. It is a threshold for aggregate tie values, not a classification of individual transfers as retail or wholesale.
+
+\begin{figure}[htbp]
+\centering
+\caption{Directed Cycles along the Value Filtration}
+\label{fig:valfilt}
+\begin{tikzpicture}[scale=0.78, font=\small]
+  \node[wal, minimum size=6mm, font=\scriptsize] (v0A) at (0.00,1.70) {$A$};
+  \node[wal, minimum size=6mm, font=\scriptsize] (v0B) at (1.70,1.70) {$B$};
+  \node[wal, minimum size=6mm, font=\scriptsize] (v0C) at (1.70,0.00) {$C$};
+  \node[wal, minimum size=6mm, font=\scriptsize] (v0D) at (0.00,0.00) {$D$};
+  \draw[flow] (v0A) to[bend left=0] node[amt, font=\scriptsize, above] {\$2M} (v0B);
+  \draw[flow] (v0B) to[bend left=0] node[amt, font=\scriptsize, right] {\$2M} (v0C);
+  \node[wal, minimum size=6mm, font=\scriptsize] (v1A) at (3.90,1.70) {$A$};
+  \node[wal, minimum size=6mm, font=\scriptsize] (v1B) at (5.60,1.70) {$B$};
+  \node[wal, minimum size=6mm, font=\scriptsize] (v1C) at (5.60,0.00) {$C$};
+  \node[wal, minimum size=6mm, font=\scriptsize] (v1D) at (3.90,0.00) {$D$};
+  \draw[netted] (v1A) to[bend left=18] (v1B);
+  \draw[netted] (v1B) to[bend left=18] node[amt, font=\scriptsize, below] {\$1M} (v1A);
+  \draw[flow] (v1B) to[bend left=0] (v1C);
+  \node[wal, minimum size=6mm, font=\scriptsize] (v2A) at (7.80,1.70) {$A$};
+  \node[wal, minimum size=6mm, font=\scriptsize] (v2B) at (9.50,1.70) {$B$};
+  \node[wal, minimum size=6mm, font=\scriptsize] (v2C) at (9.50,0.00) {$C$};
+  \node[wal, minimum size=6mm, font=\scriptsize] (v2D) at (7.80,0.00) {$D$};
+  \draw[netted] (v2A) to[bend left=18] (v2B);
+  \draw[netted] (v2B) to[bend left=18] (v2A);
+  \draw[netted] (v2B) to[bend left=0] (v2C);
+  \draw[netted] (v2C) to[bend left=0] node[amt, font=\scriptsize, below left] {\$500k} (v2A);
+  \node[wal, minimum size=6mm, font=\scriptsize] (v3A) at (11.70,1.70) {$A$};
+  \node[wal, minimum size=6mm, font=\scriptsize] (v3B) at (13.40,1.70) {$B$};
+  \node[wal, minimum size=6mm, font=\scriptsize] (v3C) at (13.40,0.00) {$C$};
+  \node[wal, minimum size=6mm, font=\scriptsize] (v3D) at (11.70,0.00) {$D$};
+  \draw[netted] (v3A) to[bend left=18] (v3B);
+  \draw[netted] (v3B) to[bend left=18] (v3A);
+  \draw[netted] (v3B) to[bend left=0] (v3C);
+  \draw[netted] (v3C) to[bend left=0] (v3A);
+  \draw[netted] (v3C) to[bend left=0] node[amt, font=\scriptsize, below] {\$50k} (v3D);
+  \draw[netted] (v3D) to[bend left=0] node[amt, font=\scriptsize, left] {\$50k} (v3A);
+  \node[align=center, font=\scriptsize] at (0.85,-1.0) {(a) $q =$ \$2M\\$b_1 = 0$};
+  \node[align=center, font=\scriptsize] at (4.75,-1.0) {(b) $q =$ \$1M\\$b_1 = 1$};
+  \node[align=center, font=\scriptsize] at (8.65,-1.0) {(c) $q =$ \$500k\\$b_1 = 2$};
+  \node[align=center, font=\scriptsize] at (12.55,-1.0) {(d) $q =$ \$50k\\$b_1 = 3$};
+  \node[anchor=east, font=\scriptsize] at (-0.2,-1.75) {$A \leftrightarrow B$};
+  \draw[line width=2.2pt, plotverm] (4.75,-1.75) -- (13.30,-1.75); \draw[-{Stealth[length=2mm]}, plotverm, line width=1.4pt] (13.25,-1.75) -- (13.50,-1.75);
+  \node[anchor=east, font=\scriptsize] at (-0.2,-2.17) {$A \to B \to C \to A$};
+  \draw[line width=2.2pt, plotverm] (8.65,-2.17) -- (13.30,-2.17); \draw[-{Stealth[length=2mm]}, plotverm, line width=1.4pt] (13.25,-2.17) -- (13.50,-2.17);
+  \node[anchor=east, font=\scriptsize] at (-0.2,-2.59) {$A \to B \to C \to D \to A$};
+  \draw[line width=2.2pt, plotverm] (12.55,-2.59) -- (13.30,-2.59); \draw[-{Stealth[length=2mm]}, plotverm, line width=1.4pt] (13.25,-2.59) -- (13.50,-2.59);
+  \draw[->] (-0.1,-2.96) -- (13.80,-2.96) node[right, font=\scriptsize] {Tie size $q$};
+  \draw (0.85,-2.96) -- (0.85,-3.04) node[below, font=\scriptsize] {\$2M};
+  \draw (4.75,-2.96) -- (4.75,-3.04) node[below, font=\scriptsize] {\$1M};
+  \draw (8.65,-2.96) -- (8.65,-3.04) node[below, font=\scriptsize] {\$500k};
+  \draw (12.55,-2.96) -- (12.55,-3.04) node[below, font=\scriptsize] {\$50k};
+\end{tikzpicture}
+\note{Ties enter from the largest down. Orange edges are ties on a directed cycle. Blue edges are one-way ties. (a) At \$2M there is only the one-way chain $A \to B \to C$: no cycle. (b) At \$1M the tie $B \to A$ closes the cycle $A \leftrightarrow B$. (c) At \$500k the tie $C \to A$ closes $A \to B \to C \to A$. (d) At \$50k the ties $C \to D$ and $D \to A$ close $A \to B \to C \to D \to A$. Adding ties never breaks a cycle, so every bar runs to the end of the filtration. Each cycle's birth level is the most it can carry around: \$1M, \$500k and \$50k. $b_1$ counts the independent cycles, $E - V + 1$ on the strongly connected component.}
+\end{figure}
+\FloatBarrier
+
+\subsubsection{Cycle Formation over Time}
+\label{sec:temporal}
+
+We next measure how quickly directed payment cycles form as transfers accumulate. Starting at a common time $t_0$, we construct $G(D)$ from all transfers in $[t_0,t_0+D)$, for $D=5,15,30,60,120,240$ minutes. Each longer window retains earlier transfers and adds subsequent ones. A cycle appears when its last missing payment tie enters and remains in every longer window. Figure~\ref{fig:timefilt} illustrates this construction.
+
+Let $W(D)$ denote gross transfer value and $C^*(D)$ maximum circulation within each window. We report the circulating, or nettable, share, $C^*(D)/W(D)$, and the independent directed-cycle count, $b_1(D)$. We also report the \emph{closed share}, $C^*(D)/C^*(240)$, which measures how much of the four-hour nettable value is already available within the shorter window. This ratio compares amounts of nettable value.
+
+These measures describe how netting opportunities develop over time.
+
+Separately, we report the \emph{retained share}: the share of value absorbed by net receivers that is not passed on in the next hour. This measures short-horizon holding behavior rather than directly estimating demand for stablecoin balances.
+
+\begin{figure}[htbp]
+\centering
+\caption{Directed-Cycle Formation in Accumulating Time Windows}
+\label{fig:timefilt}
+\begin{tikzpicture}[scale=0.85, font=\small]
+  \node[wal, minimum size=6mm] (h0H) at (1.00,0.80) {$H$};
+  \node[wal, minimum size=6mm] (h0A) at (0.00,1.60) {$A$};
+  \node[wal, minimum size=6mm] (h0B) at (0.00,0.00) {$B$};
+  \node[wal, minimum size=6mm] (h0C) at (2.00,0.00) {$C$};
+  \node[wal, minimum size=6mm] (h0D) at (2.00,1.60) {$D$};
+  \draw[flow] (h0B) to[bend left=0] (h0H);
+  \draw[flow] (h0H) to[bend left=0] (h0C);
+  \draw[flow] (h0H) to[bend left=0] (h0A);
+  \node[wal, minimum size=6mm] (h1H) at (4.60,0.80) {$H$};
+  \node[wal, minimum size=6mm] (h1A) at (3.60,1.60) {$A$};
+  \node[wal, minimum size=6mm] (h1B) at (3.60,0.00) {$B$};
+  \node[wal, minimum size=6mm] (h1C) at (5.60,0.00) {$C$};
+  \node[wal, minimum size=6mm] (h1D) at (5.60,1.60) {$D$};
+  \draw[flow] (h1B) to[bend left=0] (h1H);
+  \draw[flow] (h1H) to[bend left=0] (h1C);
+  \draw[netted] (h1H) to[bend left=22] (h1A);
+  \draw[netted] (h1A) to[bend left=22] (h1H);
+  \node[wal, minimum size=6mm] (h2H) at (8.20,0.80) {$H$};
+  \node[wal, minimum size=6mm] (h2A) at (7.20,1.60) {$A$};
+  \node[wal, minimum size=6mm] (h2B) at (7.20,0.00) {$B$};
+  \node[wal, minimum size=6mm] (h2C) at (9.20,0.00) {$C$};
+  \node[wal, minimum size=6mm] (h2D) at (9.20,1.60) {$D$};
+  \draw[netted] (h2B) to[bend left=0] (h2H);
+  \draw[netted] (h2H) to[bend left=0] (h2C);
+  \draw[netted] (h2C) to[bend left=0] (h2B);
+  \draw[netted] (h2H) to[bend left=22] (h2A);
+  \draw[netted] (h2A) to[bend left=22] (h2H);
+  \draw[flow] (h2H) to[bend left=0] (h2D);
+  \node[wal, minimum size=6mm] (h3H) at (11.80,0.80) {$H$};
+  \node[wal, minimum size=6mm] (h3A) at (10.80,1.60) {$A$};
+  \node[wal, minimum size=6mm] (h3B) at (10.80,0.00) {$B$};
+  \node[wal, minimum size=6mm] (h3C) at (12.80,0.00) {$C$};
+  \node[wal, minimum size=6mm] (h3D) at (12.80,1.60) {$D$};
+  \draw[netted] (h3B) to[bend left=0] (h3H);
+  \draw[netted] (h3H) to[bend left=0] (h3C);
+  \draw[netted] (h3C) to[bend left=0] (h3B);
+  \draw[netted] (h3H) to[bend left=22] (h3A);
+  \draw[netted] (h3A) to[bend left=22] (h3H);
+  \draw[netted] (h3H) to[bend left=22] (h3D);
+  \draw[netted] (h3D) to[bend left=22] (h3H);
+  \node[anchor=east, font=\scriptsize] at (-0.2,-1.65) {$H \leftrightarrow A$};
+  \draw[line width=2.2pt, plotverm] (4.60,-1.65) -- (13.10,-1.65); \draw[-{Stealth[length=2mm]}, plotverm, line width=1.4pt] (13.05,-1.65) -- (13.30,-1.65);
+  \node[anchor=east, font=\scriptsize] at (-0.2,-2.07) {$B \to H \to C \to B$};
+  \draw[line width=2.2pt, plotverm] (8.20,-2.07) -- (13.10,-2.07); \draw[-{Stealth[length=2mm]}, plotverm, line width=1.4pt] (13.05,-2.07) -- (13.30,-2.07);
+  \node[anchor=east, font=\scriptsize] at (-0.2,-2.49) {$H \leftrightarrow D$};
+  \draw[line width=2.2pt, plotverm] (11.80,-2.49) -- (13.10,-2.49); \draw[-{Stealth[length=2mm]}, plotverm, line width=1.4pt] (13.05,-2.49) -- (13.30,-2.49);
+  \draw[->] (-0.1,-2.96) -- (13.60,-2.96) node[right, font=\scriptsize] {Window};
+  \draw (1.00,-2.96) -- (1.00,-3.04) node[below, font=\scriptsize] {$D_1$};
+  \draw (4.60,-2.96) -- (4.60,-3.04) node[below, font=\scriptsize] {$D_2$};
+  \draw (8.20,-2.96) -- (8.20,-3.04) node[below, font=\scriptsize] {$D_3$};
+  \draw (11.80,-2.96) -- (11.80,-3.04) node[below, font=\scriptsize] {$D_4$};
+\end{tikzpicture}
+\note{Orange edges are ties on a directed cycle. Blue edges are one-way ties. Each window $D_1 \subseteq D_2 \subseteq D_3 \subseteq D_4$ contains the payments of the previous one, so payments only accumulate. In the first window money only moves one way. The cycle $H \leftrightarrow A$ is born in the second window, when $A$ pays $H$ back. The cycle $B \to H \to C \to B$ is born in the third window, when its last leg $C \to B$ arrives, and $H \leftrightarrow D$ in the fourth. Once a cycle appears, it remains in all longer windows, so every bar runs to the end of the filtration. A later start of a bar means that a longer observation window is needed to contain all legs of the cycle. It does not measure an observed settlement delay.}
+\end{figure}
+\FloatBarrier
+
+\subsubsection{Measures}
+\label{sec:metrics}
+
+We compute the main measures separately for each network, omitting transfers within a node that represents a consolidated owner. Descriptive measures include the number of ties carrying the top 10, 50 and 90 percent of value, the top-10 sender share, the Gini coefficient of node value, and the liquidity decomposition. The main circulation and cycle measures are:
+\begin{enumerate}[leftmargin=*]
+  \item Maximum circulation $C^*$, computed by linear programming on every non-trivial SCC using HiGHS, without sampling edges.
+  \item Cycle formation over time (Section~\ref{sec:temporal}): circulating share, closed share and directed-cycle count in nested windows, together with the separate retention measure.
+  \item Value-threshold measures (Section~\ref{sec:vr}): directed-cycle count, the fraction retained at \$10,000, median birth level, and the fraction of circulation retained at \$10,000.
+\end{enumerate}
+
+The value filtration distinguishes cyclic structures supported by large ties from those that depend on small ties. A cycle whose smallest tie is \$1 million can carry up to that amount around each leg; one whose smallest tie is \$10 has much less capacity. The temporal filtration instead measures the wait before all legs become available. Unless otherwise specified, changes in shares in the prose are percentage points; ``log'' denotes the natural logarithm and ``decades'' denotes units of $\log_{10}$ tie value. A one-decade increase is a tenfold increase in that value.
+
+\section{Empirical Strategy}
+\label{sec:strategy}
+
+We use two empirical exercises. The settlement counterfactuals hold observed payments fixed and measure the funding saved by changing the settlement window. The event studies examine how payment flows and network structure change around FOMC communication.
+
+\subsection{Settlement Benchmarks and Funding Needs}
+\label{sec:settlement_design}
+
+We estimate the funding required to settle a day's observed payments under alternative settlement schedules. Specifically, we compare real-time settlement with batch settlement over windows of different lengths. Under real-time settlement, each payment settles as it occurs, and incoming receipts can be reused to fund subsequent payments; receipt reuse is not netting. Under batch settlement, the payments within each window are netted and settle together. In both cases, the funding need is the amount participants must bring into the day after incoming receipts have financed subsequent payments.
+
+Both calculations accumulate each participant's payments and receipts over UTC calendar days, from midnight UTC (20:00 New York time the previous evening, or 19:00 in winter). This is close to the start of the Fedwire Funds Service business day, which opens at 21:00 Eastern time the previous evening. With real-time settlement, each participant requires funding equal to its largest positive cumulative net outflow during the day: cumulative payments minus cumulative receipts. The network's funding need is the sum of these cumulative net outflows across counterparties.
+
+Under batch settlement, payments within each window are netted and the resulting positions settle together. Each participant's funding requirement is therefore its largest positive cumulative net outflow evaluated at batch boundaries. Hourly netting checks these positions only at hour boundaries. Positions still accumulate from midnight UTC, and balances carry forward across hours. With a single daily batch, funding is required only for participants' positive end-of-day net debits.
+
+Funding savings are the reduction in this requirement relative to real-time settlement, expressed as a percentage of the real-time funding need. Nettable value instead measures the gross payment flows that could be offset. The two quantities differ because real-time settlement already reuses incoming receipts: batching saves additional funding only when it lowers the peak cumulative net debits that participants must fund. That happens whenever a participant's outgoing payments precede its incoming receipts within the same window, which can occur along an acyclic chain of payments as well as on a cycle. Funding savings are therefore not tied to nettable cyclic value.
+
+We compute accounting counterfactuals for observed stablecoin payments, but they do not model how payment timing or other participant behavior would change under a different settlement arrangement.
+
+\subsection{FOMC Communication and Payment Flows}
+\label{sec:hypotheses}
+
+\begingroup
+\clubpenalty=10000
+\widowpenalty=10000
+FOMC communication may change who pays whom and when, even when aggregate transfer counts and value change little. We consider three mechanisms that could affect nettable value, and the formation of directed payment cycles.
+\par\endgroup
+
+First, service providers, or large wallet managers for particular crypto services, may rebalance stablecoin holdings across venues as policy news changes dollar funding conditions, collateral values, or trading opportunities. Movements in crypto prices may also prompt margin calls, collateral transfers, and arbitrage among exchanges, lenders, and over-the-counter desks \citep{karau2023monetary}. These adjustments could create additional directed payment cycles or increase the payment flows supporting existing cycles, raising the value that could be offset through multilateral netting within the observation window.
+
+Second, greater uncertainty may encourage participants to retain incoming receipts or postpone outgoing payments until funds arrive \citep{afonso2011precautionary}. Such precautionary behavior could slow the completion of directed payment cycles and reduce nettable value within a short observation window. We therefore examine both the time over which nettable value accumulates and the share of receipts retained into the following hour.
+
+Third, higher interest rates may increase the opportunity cost of holding stablecoins that pay no issuer interest, reducing desired holdings. We examine whether payment-network responses vary with the size or direction of monetary policy surprises, since rebalancing and collateral adjustments may accompany movements in either direction.
+
+These mechanisms may operate together, so the observed responses can indicate which explanations are consistent with the data without identifying a unique channel. We estimate funding savings separately using the settlement benchmarks in Section~\ref{sec:settlement_design}, with results reported in Section~\ref{sec:netting_need}.
+
+\subsection{Event-Study Design}
+\label{sec:design}
+
+We examine payment-network responses separately for 38 FOMC statements, which lack balance-sheet announcements (Section~\ref{sec:monetary}), and the 38 minutes releases of the same meetings, all from 2021 onward. We start in 2021 because the 2020 network is about one-twentieth of its 2021 size, too thin for the hourly and five-minute measures. The minutes of the six meetings with balance-sheet announcements are excluded, as are those meetings' statements. Both are released at 14:00.
+
+\begingroup
+\clubpenalty=10000
+\widowpenalty=10000
+For each ownership construction, we measure nettable value, directed payment cycles, and related network outcomes in hourly windows from 08:00 to 20:00. Transfer counts, gross value, and concentration are also measured in five-minute windows throughout the day. All times are New York time.\footnote{The hourly network calculations cover 83,574 network-window observations across the node definitions, with every linear program solved. The main hourly specification uses the six hours from 11:00 to 17:00 on the event days and 1,357 ordinary weekdays from 2021, or about 8,400 observations per network and event group. The weekday-by-hour effects comprise 30 cells. The five-minute sample contains 686,086 observations on 2,385 days.}
+\par\endgroup
+
+The main specification is a regression discontinuity in time (RDiT) at the 14:00 release \citep{hausman2018regression}. The running variable is time relative to the release. Let $m_h$ be the midpoint of hourly window $h$ minus 14:00, in hours, so the six windows from 11:00 to 17:00 have $m_h = -2.5, -1.5, \dots, 2.5$. Let $E_d$ indicate an event day and $P_h = \mathbf{1}[m_h > 0]$ a window after the release. We stack the event days with ordinary weekdays and estimate
+\begin{equation}
+y_{dh} = \tau\, E_d P_h + \gamma_1\, E_d\, m_h + \gamma_2\, E_d\, m_h P_h + \alpha_{w(d),h} + \delta_d + u_{dh},
+\label{eq:rdit}
+\end{equation}
+where $w(d)$ denotes the day of the week. We use weighted least squares with triangular kernel weights $1 - |m_h|/3$, so hours closer to the release count more.
+
+The coefficient $\tau$ is the jump in the outcome at 14:00 on event days and reflects a difference in discontinuities; $\tau$ measures the jump on event days beyond the usual change at that clock time. The slopes $\gamma_1$ and $\gamma_2$ control for longer-term trends in the event-day outcomes before and after release throughout the day. The effects $\alpha_{w(d),h}$ capture each weekday's usual intraday pattern, including any change at 14:00 on ordinary days. $\delta_d$ absorbs each day's level, so busy and quiet days do not affect $\tau$. Each event group yields one $\tau$, with slopes common to the events in the group. We estimate the model separately for each outcome and network. The weekday-by-hour and date fixed effects are absorbed by alternating projections \citep{guimaraes2010simple}.
+
+To examine how quickly directed cycles and nettable value emerge after a release, we also construct networks over progressively expanding windows (a temporal filtration) from five minutes to one hour. Each longer window retains earlier transfers and adds subsequent ones. Windows start on the hour from 11:00 to 16:00. Because no window lasts more than an hour, no window that starts before 14:00 contains the release. We estimate equation~\eqref{eq:rdit} with the window's start time in place of the hourly window, so $\tau$ is the jump in network formation for windows that start at the release. Longer windows, up to four hours in our construction, contain the event. For those windows, we compare event days with ordinary weekdays at the 14:00 start in the appendix. These observation windows describe payment flows. The settlement schedules used to estimate funding savings are defined separately in Section~\ref{sec:settlement_design}.
+
+Finally, we examine whether responses vary with the size and direction of monetary policy surprises at FOMC meetings.
+\begin{equation}
+y_{dh} = (\tau + b\,|s_d| + c\,s_d)\, E_d P_h + \gamma_1\, E_d\, m_h + \gamma_2\, E_d\, m_h P_h + \alpha_{w(d),h} + \delta_d + u_{dh},
+\label{eq:rdit_rate}
+\end{equation}
+In equation~\eqref{eq:rdit_rate}, we replace the jump $\tau$ with $\tau + b\,|s_d| + c\,s_d$, where $s_d$ is the monetary policy surprise at meeting $d$ in basis points. Thus, $b$ and $c$ measure how the jump varies with the size and direction of the surprise. The slopes remain common to all meetings. We measure $s_d$ by the policy surprise of \citet{acosta2025financial}, from changes in money-market futures rates over the statement and press conference. These regressions test the rebalancing and opportunity-cost mechanisms of Section~\ref{sec:hypotheses}.
+
+\subsection{Identification and Inference}
+\label{sec:identification}
+
+We examine windows right around announcement events, following the logic of high-frequency monetary event studies \citep{gurkaynak2005actions,nakamura2018high}. Event dates, however, are not randomly assigned. For the hourly RD estimate, a causal interpretation requires that, absent the communication, changes on event days would be comparable to those on non-event days. For the expanding-window estimates, the corresponding requirement is comparability of adjusted network formation over the same observation windows. Both comparisons remain vulnerable to coincident changes around the release of the FOMC news \citep{hausman2018regression}.
+
+Anticipation and recurring payment schedules can complicate these comparisons. Participants know meeting dates and may adjust payments beforehand. The hour-by-hour coefficients in Figure~\ref{fig:fomc_hourly} address this: they show whether outcomes move before the 14:00 release.
+
+The observation windows also limit attribution within a meeting day. The 14:00--15:00 window includes both the statement and the beginning of the 14:30 press conference. The shorter accumulating windows in Section~\ref{sec:ph_results} provide additional timing evidence for the outcomes measured there.
+
+FOMC communication may affect payments through changes in dollar funding conditions, crypto prices, and service providers' trading or collateral needs. Because we do not control for intraday crypto returns or volatility, we cannot distinguish rebalancing prompted by dollar funding conditions from rebalancing prompted by crypto-market developments. Nevertheless, a reaction to repricing of crypto that is itself a reaction to monetary policy news, is ultimately a consequence and transmission of the monetary policy news that caused the price change.
+
+\begingroup
+\interfootnotelinepenalty=10000
+We assess how unusual the event statistics are by comparing them with distributions constructed from non-event dates, following \citet{mackinnon2020randomization}. We use ordinary weekdays.\footnote{In the regression discontinuity, the comparison days are the 1,357 ordinary weekdays in 2021--2026 without an FOMC meeting or a minutes release. Group estimates are compared with 2,000 randomly drawn sets containing the same number of comparison days. Other exhibits state their numbers of random draws in their notes.} These comparisons require event and comparison dates to be comparable after fixed effects adjustment. The comparison pool excludes meeting and minutes-release days, but may contain delayed responses to earlier communication.
+\par\endgroup
+
+\section{Empirical Results}
+\label{sec:analysis}
+
+We first compare ownership consolidation and nettable value, then quantify the funding savings available under alternative settlement windows. We next examine responses to FOMC statements and minutes, the values and formation times of directed cycles, and the participants involved.
+
+\subsection{Ownership Consolidation and Nettable Value}
+\label{sec:typical}
+
+Ownership consolidation affects both the amount of transfer value classified as between-owner and the share of that value that could be offset through multilateral netting. The heuristic rule classifies 13.5 percent of transfers and 10.0 percent of transfer value as within-owner, compared with 23.4 and 64.5 percent, respectively, under the statistical classifier. We exclude these internal transfers when constructing each owner network.
+
+Table~\ref{tab:typical_hour} describes weekday afternoon hours. The median circulating, or nettable, share is 6 percent under the heuristic rule and 52 percent under the statistical classifier. Each share uses transfer value between inferred owners under the corresponding construction as its denominator. The classifier therefore leaves a smaller flow between owners but identifies a much larger fraction of that flow as nettable. Under the heuristic rule, most value is instead relayed through intermediate recipients or absorbed by net receivers, with median shares of 37 and 55 percent.
+
+Most nettable value is supported by relatively large payment ties. Removing ties with aggregate hourly value below \$10,000 leaves about 5 percent of the independent directed-cycle count under either construction, but retains 78 percent of maximum circulation under the heuristic rule and 84 percent under the classifier. Thus, many cycles depend on small ties, while most value that could be offset remains available after those ties are removed.
+
+The retention measure describes what happens to value absorbed by net receivers. The median share not passed on in the following hour is 82 percent under the heuristic rule and 74 percent under the classifier.
+
+\begin{table}[htbp]
+\centering
+\caption{The Network in a Typical Hour}
+\label{tab:typical_hour}
+\scriptsize
+\input{tables/tbl_p_typical_hour}
+\note{Medians over weekday hours 12:00--16:00, 2021--2026; value in \$ million per hour, 2024--2026. Component shares are separate medians and need not sum to one. Retained share: share of value absorbed by net receivers that is not passed on in the following hour.}
+\end{table}
+\FloatBarrier
+
+These descriptive statistics characterize potential payment offsets and holding patterns. Funding savings depend additionally on payment timing and the reuse of incoming receipts. Section~\ref{sec:netting_need} holds observed payments fixed and compares funding requirements under alternative settlement schedules, measuring savings relative to real-time settlement that already reuses receipts.
+
+\subsection{Funding Savings from Netting}
+\label{sec:netting_need}
+
+We examine the funding savings from netting across different time intervals, relative to each construction's real-time funding requirement, which already allows incoming receipts to finance subsequent payments. Despite their markedly different nettable shares (Section~\ref{sec:typical}), the two ownership networks give savings that lie close together. In 2024--2026, hourly netting reduces estimated daily funding needs by 3.6 percent under the heuristic rule and 2.9 percent under the statistical classifier, and daily netting by 28 and 18 percent. In every period since 2020, hourly savings stay between 2 and 4 percent and daily savings between 18 and 31 percent (Figure~\ref{fig:netting_need}).
+
+Figure~\ref{fig:netting_need} reports the funding requirement of the stablecoin network after different schedules of netting arrangements. In 2024--2026, under the heuristic rule, real-time funding equals 24 percent of transfer value between owners, or about \$4.2 billion per day. Netting every minute or five minutes reduces this funding requirement by only 0.1 to 0.4 percent. Savings rise to 9.5 percent with four-hour netting and 28 percent with daily netting, equivalent to about \$1.2 billion per day. Under the statistical classifier, real-time funding equals 13 percent of between-owner transfer value, and daily netting saves 18 percent of that funding. Under the classifier, whose real-time funding requirement is smaller, daily netting saves about \$130 million per day. Longer settlement windows provide larger savings but also delay settlement, and these accounting counterfactuals do not assess the costs or risks of that delay. Even with daily netting, 72 percent and 82 percent of the respective real-time funding requirements remain necessary to cover end-of-day net payments. That funding must come from outside the day's receipts, such as preexisting balances.
+
+Figure~\ref{fig:time_filt} provides complementary evidence on the speed at which nettable value accumulates. Specifically, the figure shows the percentage of the network's four-hour nettable value achieved after various time intervals. After 15 minutes, the heuristic and classifier networks circulate only about 0.9 and 3.6 percent of the value they circulate after four hours. After two hours, the corresponding figures are 40 and 55 percent. These results describe the emergence of payment offsets as observation windows expand and how fast these offsets grow. Nettable value grows faster than the window itself. Under the heuristic rule, doubling the window multiplies maximum circulation by about four from 15 to 30 minutes, by three to three and a half from 30 minutes to two hours, and by two and a half from two to four hours. Under the classifier, growth is slower: doubling the window multiplies maximum circulation by three from 15 to 30 minutes, by about two, the pace of proportional growth, from one to two hours, and by less than two thereafter. Notably, these results indicate that legs of the same directed cycles do not appear clustered in time.
+
+\begin{figure}[htbp]
+\centering
+\caption{Funding Requirements under Alternative Settlement Schedules}
+\label{fig:netting_need}
+\includegraphics{plots/fig_p_netting_need.pdf}
+\note{Median over the UTC calendar days of each period (2020--2021, 2022--2023, 2024--2026) of the funding required to settle the day's payments, expressed as a share of transfer value between inferred owners under the corresponding ownership construction. Settlement windows range from one second (the real-time benchmark with receipts reused) to one day (end-of-day settlement of net debits). Transfers within an inferred owner are excluded. Figures quoted in the text are for 2024--2026.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\caption{Nettable Value over Accumulating Transfer Windows}
+\label{fig:time_filt}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.6cm},
+  paper, width=7.0cm, height=5.0cm, ymin=0, ymax=1.05,
+  xtick={0.699,1.176,1.477,1.778,2.079,2.380}, xticklabels={5 min,15 min,30 min,1 h,2 h,4 h},
+  xticklabel style={font=\scriptsize, rotate=45, anchor=north east}, yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1, font=\scriptsize},
+  xlabel={Window $D$}, xlabel style={font=\footnotesize}, ylabel style={font=\footnotesize},
+  every axis title/.style={at={(0.5,1)}, anchor=south, align=center, font=\footnotesize, inner sep=3pt}]
+\nextgroupplot[title={Nettable share\\$C^*(D)/W(D)$}, legend style={at={(1.12,1.38)}, anchor=south, draw=none, fill=none, font=\footnotesize, /tikz/every even column/.append style={column sep=10pt}}, legend columns=2]
+  \addplot[plotblue, solid, line width=1.2pt, mark=*, mark size=1.2pt] table[col sep=comma,x=x,y=rule_share] {plots/data/p_time_filt.csv};
+  \addlegendentry{Heuristic rule}
+  \addplot[plotverm, dashed, line width=1.2pt, mark=*, mark size=1.2pt] table[col sep=comma,x=x,y=class99all_share] {plots/data/p_time_filt.csv};
+  \addlegendentry{Statistical classifier}
+\nextgroupplot[title={Share of four-hour nettable value\\$C^*(D)/C^*(240)$}]
+  \addplot[plotblue, solid, line width=1.2pt, mark=*, mark size=1.2pt, forget plot] table[col sep=comma,x=x,y=rule_closed] {plots/data/p_time_filt.csv};
+  \addplot[plotverm, dashed, line width=1.2pt, mark=*, mark size=1.2pt, forget plot] table[col sep=comma,x=x,y=class99all_closed] {plots/data/p_time_filt.csv};
+\end{groupplot}
+\end{tikzpicture}
+\note{Networks accumulate transfers between inferred owners from 12:00 New York time: $G(D)$ contains every transfer in $[12{:}00, 12{:}00 + D)$, with $D$ measured in minutes. Medians over ordinary weekdays (no FOMC meeting or minutes release) from 2021. The left panel reports nettable value as a share of transfer value within each window. The right panel reports nettable value within each window as a share of its four-hour level. These measures describe payment offsets, not funding savings.}
+\end{figure}
+\FloatBarrier
+
+\subsection{Responses to FOMC Statements and Minutes}
+\label{sec:rateonly}
+
+Table~\ref{tab:rateonly} reports the repeated-event results using the RDiT in Section~\ref{sec:design}. After the 38 statements, the circulating share jumps by 2.7 percentage points under the heuristic rule, almost half of its usual level and roughly from \$6 to \$8.70 per \$100 transferred between inferred owners ($p=0.02$ against ordinary weekdays), and by 5.2 percentage points under the classifier ($p=0.08$). Log circulation rises by 0.35 and 0.27 ($p=0.002$ and $0.011$). Under the heuristic rule, the absorbed share falls by 3.2 percentage points ($p=0.07$). Under the classifier, the relayed share falls instead, by 4.3 percentage points ($p=0.004$), while the absorbed share does not change significantly. The added circulation thus comes from value that would otherwise be absorbed by net receivers under the heuristic rule, and from value that would otherwise be passed on under the classifier. Gross transfer value rises by 0.13 log points under the heuristic rule and 0.15 under the classifier, and transfer counts by 0.03 and 0.04; these estimates are imprecise at the main bandwidth ($p=0.09$ to $0.14$) but significant at wider bandwidths.\footnote{With bandwidths of 2, 4 and 6 hours, the heuristic-rule jump in the circulating share is 3.0, 2.6 and 2.7 percentage points ($p\leq0.03$), and log circulating value rises by 0.36 to 0.44 ($p\leq0.007$). Log gross value rises by 0.08, 0.16 and 0.17 under the heuristic rule ($p=0.45$, $0.04$ and $0.02$) and by 0.12, 0.17 and 0.18 under the classifier ($p=0.25$, $0.04$ and $0.009$).} % v7: replaced "Circulation thus rises roughly two to three times as fast as gross value, which is why the circulating share increases."
+
+Minutes releases show no statistically significant 14:00 discontinuity in the circulating, relayed, absorbed or gross measures under either construction. The few significant minutes estimates in other exhibits do not form a consistent pattern (Section~\ref{sec:ph_results}). The hour-by-hour estimates and the endpoint analysis show the same statement response (Figure~\ref{fig:fomc_hourly}, Table~\ref{tab:circ_type}).
+
+\begin{table}[htbp]
+\centering
+\caption{FOMC Statements and Minutes Releases}
+\label{tab:rateonly}
+\scriptsize
+\adjustbox{max width=\linewidth}{%
+\input{tables/tbl_p_rateonly}}
+\note{Jump $\tau$ at 14:00 in equation~\eqref{eq:rdit}, estimated on hourly windows from 11:00 to 17:00 with triangular kernel weights. Events from 2021. Rate-only statements are FOMC statements without balance-sheet announcements; minutes releases are the minutes of the same meetings. Randomization standard errors from 2,000 random sets of the same number of ordinary weekdays. Columns 1, 3 and 4 are the shares of gross flow that circulates, is relayed, and is absorbed by net receivers; their coefficients are changes in shares (0.01 is one percentage point). Column 2 is $\log(1 + \text{circulating value})$, and columns 5 and 6 are the logs of gross value and of the number of payments; their coefficients are changes in log points. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.}
+\end{table}
+
+Figure~\ref{fig:fomc_hourly} traces the response by hour relative to ordinary weekdays. On meeting days, the circulating share rises in the 14:00--15:00 window by 2.4 percentage points under the heuristic rule ($p=0.01$) and 3.5 under the classifier ($p=0.12$). The heuristic rule response fades by 15:00 and the classifier response by 16:00. This window contains both the statement and the start of the press conference. On minutes-release days, no hour after the release differs significantly from ordinary weekdays under either construction; the heuristic rule shows only a dip at midday, before the release (2.0 percentage points at 12:00, $p=0.02$).
+
+\begin{figure}[htbp]
+\centering
+\caption{Circulation after FOMC Statements and Minutes, Hour by Hour}
+\label{fig:fomc_hourly}
+\includegraphics{plots/fig_p_fomc_hourly_own.pdf}
+\note{Circulating share. Event-day coefficient for each hour relative to 13:00, from equation~\eqref{eq:rdit} with the slopes and the jump replaced by hour indicators. Events from 2021. Band: 5th--95th percentile for 2,000 random sets of ordinary weekdays.}
+\end{figure}
+
+An opportunity-cost channel predicts that holdings respond differently to news of higher and lower rates. Rebalancing by intermediaries instead predicts a response that grows with the size of the news, whatever its direction. Table~\ref{tab:rate_sign} reports how the jump at 14:00 varies with the absolute and signed monetary policy surprises defined in Section~\ref{sec:design}. Coefficients are per 10 basis points, so they can be compared with the average jumps in Tables~\ref{tab:rateonly} and~\ref{tab:ph_events}. Signed coefficients are insignificant for every outcome under both constructions ($p\geq0.19$). Larger surprises, however, are associated with larger increases in directed-cycle counts under both constructions. Each 10 basis points of absolute surprise adds 0.31 log points under the heuristic rule and 0.23 under the classifier ($p=0.002$ and $0.001$). At the average absolute surprise of 3.1 basis points, the size term implies 0.10 and 0.07 log points, slightly more than the average jumps in cycle counts in Table~\ref{tab:ph_events} (0.08 and 0.06), so the estimated jump at a zero surprise is close to zero. Circulating value rises with the size of the surprise, but the estimates are only marginally significant (0.72 and 0.48 log points per 10 basis points, $p=0.07$ under both constructions); under the classifier, the circulating share also rises marginally, by 10 percentage points per 10 basis points ($p=0.07$). Under the heuristic rule, retention falls with larger surprises, by 10 percentage points per 10 basis points ($p=0.02$); the classifier estimate is insignificant.
+
+\begin{table}[htbp]
+\centering
+\caption{Size and Direction of Monetary Policy Surprises}
+\label{tab:rate_sign}
+\scriptsize
+\adjustbox{max width=\linewidth}{%
+\input{tables/tbl_p_rate_sign}}
+
+\note{Coefficients $b$ on $|s_d|$ and $c$ on $s_d$ in equation~\eqref{eq:rdit_rate}, per 10 basis points. $s_d$ is the monetary policy surprise over the statement and press conference \citep{acosta2025financial}, from the San Francisco Fed U.S. Monetary Policy Event-Study Database, normalized to the one-year Treasury yield; positive $s_d$ is a tightening surprise, with rates rising more than expected. The same measure is used in Table~\ref{tab:rate_sign_wallet}. The signed coefficient $c$ is not significant in any column. Statements from 2021 against ordinary weekdays. Standard errors in parentheses are the standard deviation over 2,000 permutations of $s_d$ across meetings. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.}
+\end{table}
+
+Taken together, the evidence shows a change in the pattern of transfers after FOMC statements: nettable value rises more than gross transfer value, whose increase is imprecisely estimated (Table~\ref{tab:rateonly}, columns 2 and 5). More value can circulate among participants within the observation window.
+
+\FloatBarrier
+
+\subsection{Cycle Values, Formation Times, and Participants}
+\label{sec:ph_results}
+
+Maximum circulation measures potentially nettable gross value. It does not tell us the tie values supporting cycles or how quickly the cycles form. We examine these questions separately.
+
+Table~\ref{tab:ph_events} shows that much of the circulation response is supported by large ties. After statements, circulation retained at the \$10,000 tie threshold rises by 2.9 percentage points of gross flow under the heuristic rule and 6.4 under the classifier ($p=0.01$ and $0.04$). After minutes, it does not change significantly. Directed-cycle counts rise after statements by 0.08 and 0.06 log points ($p<0.01$). The fraction of independent cycles retained at \$10,000 rises by 1.0 percentage point under the heuristic rule and 0.6 under the classifier ($p<0.01$), while median birth levels do not change significantly. After minutes, neither cycle counts nor median birth levels change significantly. The only significant minutes response in the table is a fall of 4.1 percentage points in the share of nettable value retained at \$10,000 under the heuristic rule ($p=0.03$).
+
+Retention responses to statements and minutes range from $-0.05$ to $+0.02$ in share units, and none is significant ($p\geq0.10$).
+
+\begin{table}[htbp]
+\centering
+\caption{Cycle Values and Retention after Fed News}
+\label{tab:ph_events}
+\scriptsize
+\adjustbox{max width=\linewidth}{%
+\input{tables/tbl_p_ph_events}}
+\note{Jump at 14:00 and inference as in Table~\ref{tab:rateonly}. Cycle birth: aggregate value of the smallest tie ($\log_{10}$ \$). Column 1 is $\log(1 + \text{number of independent directed cycles})$ in the hourly network. Column 2 is the share of those cycles with all legs of at least \$10k. Column 3 is the median cycle birth under the value filtration (as opposed to the time filtration). Column 4 is maximum circulation on ties of at least \$10k as a share of gross flow. Column 5 is that circulation as a share of total maximum circulation, the share of nettable value retained at \$10,000. Column 6 is the share of value absorbed by net receivers in an hour that they do not pay out in the next hour: $1 - \sum_v \min(\text{net inflow}_{v,t}, \text{net outflow}_{v,t+1}) / \sum_v \text{net inflow}_{v,t}$ over net receivers $v$ in hour $t$. Coefficients in columns 2, 4, 5 and 6 are changes in shares; in column 1, in log points. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.}
+\end{table}
+
+Table~\ref{tab:time_filt} reports the accumulating-window estimates defined in Section~\ref{sec:design}, with windows that start on the hour from 11:00 to 16:00 and last at most one hour. After statements, directed-cycle counts rise by 0.08 to 0.16 log points under the heuristic rule and 0.05 to 0.09 under the classifier in every window from 5 minutes to 1 hour ($p<0.02$). The 5- and 15-minute windows end before the press conference, providing evidence of an early response for this outcome. The circulating share rises by 2.7 to 3.6 percentage points under the heuristic rule in every window ($p\leq0.02$), and by 7.3 and 5.2 percentage points under the classifier in the 30-minute and 1-hour windows ($p=0.03$ and $0.07$). Under the heuristic rule, the closed share rises by 1.0 percentage point at 30 minutes and 3.9 percentage points at two hours ($p<0.05$, Table~\ref{tab:time_filt_long}). Its classifier response is insignificant. Minutes-release responses in this temporal specification are mostly not significant. The 1-hour windows that start on the hour are the hourly networks, so the 1-hour cycle estimates equal those in Table~\ref{tab:ph_events}.
+
+\begin{table}[htbp]
+\centering
+\caption{Time Filtration after Fed News}
+\label{tab:time_filt}
+\scriptsize
+\adjustbox{max width=\linewidth}{%
+\input{tables/tbl_p_time_filt}}
+\note{Time filtration, windows $D$ of 5 minutes to 1 hour that start on the hour from 11:00 to 16:00 New York time. Entries are the jump at 14:00 in equation~\eqref{eq:rdit}, with the window's start time as the running variable. Cycles: $\log(1 + b_1(D))$. Circulating: $C^*(D)/W(D)$, in percentage points. Standard errors in parentheses from 2,000 random same-size sets of ordinary weekdays. Column 1 shows the change in the log number of directed cycles in the window's network; column 2 displays the change in the maximum circulation as a share of transfer value in the window. The same quantities are defined for the heuristic and classifier ownership networks. The closed share and longer windows are in Table~\ref{tab:time_filt_long}.
+$^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.}
+\end{table}
+
+\FloatBarrier
+
+These results suggest a temporary increase in netting opportunities among large participants after statements. Additional cycles appear within the first hour, and the hourly circulation response fades within two hours. Most added capacity survives removal of small ties. The endpoint analysis below locates the response among custodial addresses and large nodes, consistent with intermediary rebalancing. This is evidence about where potential netting increases, not a direct estimate of a change in end users' funding requirements.
+
+Minutes releases show no consistent response: the share of nettable value retained at \$10,000 falls under the heuristic rule (Table~\ref{tab:ph_events}), but neither directed-cycle counts nor the hourly circulating share after the release changes significantly (Table~\ref{tab:ph_events} and Figure~\ref{fig:fomc_hourly}).
+
+Table~\ref{tab:circ_type} allocates wallet-level maximum circulation by endpoint type. We call addresses in clusters inferred by the heuristic rule \emph{custodial}; the remaining addresses are labeled \emph{self-custody} in the tables, but that residual category may include unidentified services. In a typical afternoon, 47 percent of circulation connects two custodial addresses, 45 percent connects a custodial and a residual address, and 8 percent connects two residual addresses. Separately, 43 percent connects two of the hour's 100 largest nodes. After the 38 statements from 2021 onward, circulation between custodial addresses rises by 2.0 percentage points of gross flow ($p=0.01$) and circulation between custodial and residual addresses by 1.1 percentage points ($p=0.06$). Circulation between residual addresses does not change significantly. Circulation between hubs rises by 2.5 percentage points ($p=0.01$), with no significant rise among non-hubs. These results locate the response among large participants and addresses with custodial transfer patterns; they do not directly identify each participant's business or motive.
+
+\begin{table}[htbp]
+\centering
+\caption{Who Carries the Circulation Response}
+\label{tab:circ_type}
+\scriptsize
+\input{tables/tbl_p_circ_type}
+\note{Wallet network. Legs of the maximum circulation by endpoint: custodial (an address in a cluster inferred by the heuristic rule) or residual (labeled self-custody in the table); hub (one of the hour's 100 largest nodes) or other. Jump at 14:00 as a share of gross flow, from equation~\eqref{eq:rdit} for the 38 statements from 2021 against ordinary weekdays; randomization standard errors. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.}
+\end{table}
+\FloatBarrier
+
+The results are consistent with intermediary rebalancing. The response is concentrated among addresses classified as custodial and among large nodes (Table~\ref{tab:circ_type}), and directed-cycle counts respond more clearly to the size of monetary policy surprises than to their direction (Table~\ref{tab:rate_sign}). The measured pattern is less consistent with precautionary hoarding: circulation rises, absorption falls under the heuristic rule, and retention changes little (Tables~\ref{tab:rateonly} and~\ref{tab:ph_events}). Distinguishing rebalancing prompted by dollar funding conditions from rebalancing prompted by crypto prices would require intraday price data and more precise venue identities. The separate settlement exercise in Section~\ref{sec:netting_need} shows that hourly netting saves only 2 to 4 percent of baseline funding needs; it does not isolate the incremental saving caused by policy news.
+
+\FloatBarrier
+
+\section{Conclusion}
+\label{sec:conclusion}
+\label{sec:summary}
+
+Stablecoin payment activity cannot be understood from transfer counts and value alone. Who pays whom, when recipients pass funds on, and whether obligations offset all affect funding needs. Using every USDT and USDC transfer on Tron from January 2020 to July 2026, we measure these relationships and their response to monetary policy communication.
+
+Ownership assumptions matter: about 6 percent of hourly transfer value between inferred owners could be netted under the heuristic rule, compared with about half under the classifier. Neither construction identifies ownership without error. Their difference is a substantive finding about measurement sensitivity, not a confidence interval or a formal bound on the true nettable share. Funding savings, by contrast, barely depend on the method. Relative to real-time settlement that already reuses incoming receipts, hourly netting saves 2 to 4 percent of daily funding needs and daily netting roughly 20 to 30 percent, so most funding remains necessary to cover end-of-day net payments.
+
+After FOMC statements, nettable value and directed-cycle counts rise within minutes and fade within one to two hours, concentrated among large participants and custodial addresses; minutes releases show no robust response. Cycle values and formation times provide complementary measures of netting opportunities: most circulation survives the removal of ties below \$10,000, while most independent cycles do not.
+
+Two limitations guide further work. First, the response is consistent with intermediary rebalancing, but intraday crypto prices and venue identities are needed to distinguish dollar-funding adjustments from trading and collateral responses to Fed news. Second, better ownership information is needed to locate transfers between economic entities more accurately. Evaluating alternative settlement arrangements would also require evidence on settlement-delay costs, risks, and behavioral responses.
+
+Payment-network structure reveals responses to monetary policy communication that aggregate transfer counts and value do not detect. Assessing their implications for funding requires distinguishing the value of obligations that could be offset from the additional funding that netting releases when incoming receipts are already reused.
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\clearpage\phantomsection\addcontentsline{toc}{section}{Appendix}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{0}}   % contents list the appendix as one entry, not its sections
+
+\section{Technical Background on Tron Transfers}
+\label{app:blockchain_background}
+
+This appendix describes the blockchain objects behind our transfer records. All data come from the Tron blockchain.
+
+\paragraph{Addresses and owners.} A Tron address is derived from the public key of a cryptographic key pair, and the controller of the matching private key authorizes transfers from the address by signing them. Creating addresses is free, and one person or firm can control many. The ledger records addresses and signed transactions, not the people or firms behind them.
+
+\paragraph{Transactions, blocks and time.} Valid transactions are grouped into blocks, which Tron produces about every three seconds under delegated proof of stake: 27 elected block producers take turns proposing blocks. Each block has a number and a timestamp in UTC, and each transaction a hash that identifies it. We time each transfer by the timestamp of its block, and our day files are UTC calendar days (Section~\ref{sec:settlement_design}).
+
+\paragraph{Stablecoins as tokens.} USDT and USDC are not Tron's native asset, TRX, but TRC-20 tokens: each is governed by a smart contract that records balances and emits a transfer event whenever tokens move between addresses. Our records are these transfer events. For each, we observe the sending and receiving addresses, the amount, the token, the transaction hash, and the block number and timestamp. We drop zero-value transfers, which are largely address-poisoning spam, and transfers from an address to itself.
+
+\paragraph{Fees.} Executing a token transfer consumes two Tron resources, bandwidth and energy, which the sender obtains by staking TRX or pays for by burning TRX. These fees do not depend on the value transferred, and our records do not include them.
+
+\paragraph{From records to the network.} Each transfer from address $i$ to address $j$ is a directed edge $i \rightarrow j$, weighted by its dollar amount; both tokens have six decimals. The network analysis uses only these edges and their times, and abstracts from the infrastructure through which transfers are validated and recorded.
+
+\FloatBarrier
+
+\clearpage
+\section{Additional Results}
+\label{app:additional}
+
+This appendix collects supporting exhibits for Section~\ref{sec:analysis}: the timing of the statement response (Appendix~\ref{app:timing}) and address-level results.
+
+\subsection{Timing of the Statement Response}
+\label{app:timing}
+
+Table~\ref{tab:time_filt_long} adds the closed share and windows of two and four hours, which start at 14:00 only.
+
+\begin{table}[htbp]
+\centering
+\caption{Time Filtration over Longer Windows}
+\label{tab:time_filt_long}
+\scriptsize
+\adjustbox{max width=\linewidth}{%
+\input{tables/tbl_p_time_filt_long}}
+\note{Windows up to 1 hour for cycles and the circulating share repeat Table~\ref{tab:time_filt}. Longer windows would contain the 14:00 release if they started earlier, so the closed share $C^*(D)/C^*(240)$ and the 2- and 4-hour windows start at 14:00 only. For these cells, $y_d = \alpha_{w(d)} + \kappa_{\text{week}(d)} + \tau E_d + u_d$ with weekday and calendar-week fixed effects, against ordinary weekdays. Closed share in percentage points. Standard errors from 2,000 random same-size sets of ordinary weekdays. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{FOMC Statements and Minutes Releases: Wallet Network}
+\label{tab:rateonly_wallet}
+\scriptsize
+\adjustbox{max width=\linewidth}{%
+\input{tables/tbl_p_rateonly_wallet}}
+\note{As Table~\ref{tab:rateonly}, for the wallet network. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Size and Direction of Monetary Policy Surprises: Wallet Network}
+\label{tab:rate_sign_wallet}
+\scriptsize
+\adjustbox{max width=\linewidth}{%
+\input{tables/tbl_p_rate_sign_wallet}}
+\note{As Table~\ref{tab:rate_sign}, for the wallet network, with the same monetary policy surprise $s_d$ \citep{acosta2025financial}: 38 rate-only meetings from 2021, coefficients per 10 basis points. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.}
+\end{table}
+
+\FloatBarrier
+\end{document}

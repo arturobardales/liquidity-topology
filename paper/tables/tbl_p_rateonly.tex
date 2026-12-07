@@ -1,0 +1,29 @@
+% Pooled regression discontinuity at 14:00 on hourly windows (05_estimation/01_hourly_rd.py).
+% Placebo SE from 2,000 random same-size sets of ordinary weekdays.
+\begin{tabular}{l rr r r rr}
+\toprule
+ & \multicolumn{2}{c}{Circulating} & \multicolumn{1}{c}{Relayed} & \multicolumn{1}{c}{Absorbed} & \multicolumn{2}{c}{Gross} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(lr){5-5}\cmidrule(lr){6-7}
+ & Share & Value (log) & Share & Share & Value (log) & Payments (log) \\
+ & (1) & (2) & (3) & (4) & (5) & (6) \\
+\midrule
+\multicolumn{7}{l}{\textit{A. Heuristic rule}} \\
+\quad Rate-only statements & $+0.027^{**}$ & $+0.353^{***}$ & $+0.004$ & $-0.032^{*}$ & $+0.127$ & $+0.030$ \\
+ & \scriptsize(0.011) & \scriptsize(0.107) & \scriptsize(0.015) & \scriptsize(0.018) & \scriptsize(0.084) & \scriptsize(0.021) \\
+\quad Minutes releases & $-0.006$ & $-0.153$ & $+0.014$ & $-0.008$ & $-0.009$ & $-0.007$ \\
+ & \scriptsize(0.011) & \scriptsize(0.107) & \scriptsize(0.015) & \scriptsize(0.017) & \scriptsize(0.082) & \scriptsize(0.020) \\
+\addlinespace[4pt]
+\multicolumn{7}{l}{\textit{B. Classifier owners}} \\
+\quad Rate-only statements & $+0.052^{*}$ & $+0.275^{**}$ & $-0.043^{***}$ & $-0.009$ & $+0.152^{*}$ & $+0.036^{*}$ \\
+ & \scriptsize(0.029) & \scriptsize(0.109) & \scriptsize(0.013) & \scriptsize(0.026) & \scriptsize(0.091) & \scriptsize(0.021) \\
+\quad Minutes releases & $+0.020$ & $-0.013$ & $+0.002$ & $-0.022$ & $-0.095$ & $-0.007$ \\
+ & \scriptsize(0.028) & \scriptsize(0.109) & \scriptsize(0.013) & \scriptsize(0.025) & \scriptsize(0.091) & \scriptsize(0.021) \\
+\midrule
+Observations, statements & 8,370 & 8,370 & 8,370 & 8,370 & 8,370 & 8,370 \\
+Observations, minutes releases & 8,370 & 8,370 & 8,370 & 8,370 & 8,370 & 8,370 \\
+Events, statements & 38 & 38 & 38 & 38 & 38 & 38 \\
+Events, minutes releases & 38 & 38 & 38 & 38 & 38 & 38 \\
+Weekday-by-hour fixed effects & Yes & Yes & Yes & Yes & Yes & Yes \\
+Date fixed effects & Yes & Yes & Yes & Yes & Yes & Yes \\
+\bottomrule
+\end{tabular}

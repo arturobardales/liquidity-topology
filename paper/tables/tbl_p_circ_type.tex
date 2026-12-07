@@ -1,0 +1,29 @@
+% Wallet-level circulation response by endpoint type, regression discontinuity at 14:00
+% (05_estimation/03_circ_type_rd.py).
+\begin{tabular}{l r}
+\toprule
+ & Change after statements \\
+\midrule
+All circulation & $+0.0290^{**}$ \\
+ & \scriptsize(0.0105) \\
+\addlinespace[3pt]
+\multicolumn{2}{l}{\textit{A. By custody}} \\
+\quad Custodial -- custodial & $+0.0196^{**}$ \\
+ & \scriptsize(0.0064) \\
+\quad Custodial -- self-custody & $+0.0110^{*}$ \\
+ & \scriptsize(0.0060) \\
+\quad Self-custody -- self-custody & $-0.0016$ \\
+ & \scriptsize(0.0018) \\
+\addlinespace[3pt]
+\multicolumn{2}{l}{\textit{B. By size}} \\
+\quad Hub -- hub & $+0.0253^{**}$ \\
+ & \scriptsize(0.0093) \\
+\quad Hub -- other & $+0.0039$ \\
+ & \scriptsize(0.0024) \\
+\quad Other -- other & $-0.0002$ \\
+ & \scriptsize(0.0008) \\
+\midrule
+Statement days & 38 \\
+Ordinary weekdays & 1,357 \\
+\bottomrule
+\end{tabular}

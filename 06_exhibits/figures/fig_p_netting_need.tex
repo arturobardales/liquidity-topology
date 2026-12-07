@@ -1,0 +1,23 @@
+% Liquidity need under netting windows: median over days of the need as a share of gross payments.
+% The x axis is the netting window. Data: plots/data/p_netting_need.csv (06_exhibits/06_figure_data.py,
+% from 04_network_measures/08_netting_need.py).
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.2cm, yticklabels at=edge left},
+  paper, width=7.0cm, height=5.0cm, xmin=-0.2, xmax=5.1, ymin=0, ymax=0.35,
+  xtick={0,1.778,2.477,3.556,4.158,4.937}, xticklabels={1 s,1 min,5 min,1 h,4 h,1 day},
+  xticklabel style={font=\scriptsize, rotate=45, anchor=north east}, yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2, font=\scriptsize},
+  scaled y ticks=false, xlabel style={font=\footnotesize}, ylabel style={font=\footnotesize},
+  every axis title/.style={at={(0.5,1)}, anchor=south, font=\footnotesize, inner sep=3pt}]
+\nextgroupplot[title={Heuristic rule}, xlabel={Netting window}, ylabel={Liquidity need / gross payments}, legend style={at={(1.1,1.22)}, anchor=south, draw=none, fill=none, font=\footnotesize, /tikz/every even column/.append style={column sep=10pt}}, legend columns=3]
+  \addplot[plotrule!60, dotted, line width=1.2pt, mark=*, mark size=1.2pt] table[col sep=comma,x=x,y=rule_2020-21_share] {plots/data/p_netting_need.csv};
+  \addlegendentry{2020--21}
+  \addplot[plotblue!60, dashed, line width=1.2pt, mark=*, mark size=1.2pt] table[col sep=comma,x=x,y=rule_2022-23_share] {plots/data/p_netting_need.csv};
+  \addlegendentry{2022--23}
+  \addplot[plotverm, solid, line width=1.2pt, mark=*, mark size=1.2pt] table[col sep=comma,x=x,y=rule_2024-26_share] {plots/data/p_netting_need.csv};
+  \addlegendentry{2024--26}
+\nextgroupplot[title={Classifier owners}, xlabel={Netting window}]
+  \addplot[plotrule!60, dotted, line width=1.2pt, mark=*, mark size=1.2pt, forget plot] table[col sep=comma,x=x,y=class99all_2020-21_share] {plots/data/p_netting_need.csv};
+  \addplot[plotblue!60, dashed, line width=1.2pt, mark=*, mark size=1.2pt, forget plot] table[col sep=comma,x=x,y=class99all_2022-23_share] {plots/data/p_netting_need.csv};
+  \addplot[plotverm, solid, line width=1.2pt, mark=*, mark size=1.2pt, forget plot] table[col sep=comma,x=x,y=class99all_2024-26_share] {plots/data/p_netting_need.csv};
+\end{groupplot}
+\end{tikzpicture}

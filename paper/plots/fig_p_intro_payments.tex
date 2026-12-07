@@ -1,0 +1,49 @@
+% Nonfloating placement keeps this illustration after the introductory example.
+\par\addvspace{\intextsep}
+\noindent\begin{minipage}{\linewidth}
+\captionsetup{type=figure}
+\centering
+\caption{Payment Value, Receipt Reuse, and Netting}
+\label{fig:intro_payments}
+\begin{subfigure}[b]{0.47\textwidth}
+  \centering
+  \begin{tikzpicture}
+    \path[use as bounding box] (-0.5,-1.15) rectangle (4.5,1.65);
+    \node[wal] (a) at (0,0.25) {$A$};
+    \node[wal] (b) at (2,0.25) {$B$};
+    \node[wal] (c) at (4,0.25) {$C$};
+    \draw[flow] (a) -- node[amt,above]{\$1} (b);
+    \draw[flow] (b) -- node[amt,above]{\$1} (c);
+  \end{tikzpicture}
+  \par\smallskip
+  {\footnotesize\renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}lr@{}}
+    Gross payment value & \$2 \\
+    Nettable value & \$0 \\
+    Funding with receipt reuse & \$1
+  \end{tabular}\par}
+  \caption{Payment chain}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.47\textwidth}
+  \centering
+  \begin{tikzpicture}
+    \path[use as bounding box] (-0.5,-1.15) rectangle (4.5,1.65);
+    \node[wal] (a) at (0.4,1.05) {$A$};
+    \node[wal] (b) at (3.6,1.05) {$B$};
+    \node[wal] (c) at (2,-0.75) {$C$};
+    \draw[netted] (a) -- node[amt,above]{\$1} (b);
+    \draw[netted] (b) -- node[amt,right]{\$1} (c);
+    \draw[netted] (c) -- node[amt,left]{\$1} (a);
+  \end{tikzpicture}
+  \par\smallskip
+  {\footnotesize\renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}lr@{}}
+    Gross payment value & \$3 \\
+    Nettable value & \$3 \\
+    Funding with receipt reuse & \$1
+  \end{tabular}\par}
+  \caption{Payment cycle}
+\end{subfigure}
+\note{Arrows are \$1 payment obligations. Starting with \$1 at $A$, sequential settlement follows $A\to B\to C$ and, in panel (b), $C\to A$, reusing receipts. Netting the orange cycle offsets \$3 of payment value and saves \$1 of funding.}
+\end{minipage}
+\par\addvspace{\intextsep}

@@ -1,0 +1,33 @@
+% Time filtration after Fed news, regression discontinuity across window start times
+% (05_estimation/04_time_filt_rd.py). Windows up to 1 hour.
+\begin{tabular}{l rr rr}
+\toprule
+ & \multicolumn{2}{c}{Heuristic rule} & \multicolumn{2}{c}{Classifier owners} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Window & Cycles (log) & Circulating & Cycles (log) & Circulating \\
+ & (1) & (2) & (3) & (4) \\
+\midrule
+\multicolumn{5}{l}{\textit{A. Rate-only statements}} \\
+\quad 5 minutes & $+0.157^{***}$ & $+2.874^{***}$ & $+0.095^{**}$ & $+5.477$ \\
+ & \scriptsize(0.055) & \scriptsize(0.721) & \scriptsize(0.038) & \scriptsize(3.404) \\
+\quad 15 minutes & $+0.121^{***}$ & $+2.808^{***}$ & $+0.055^{**}$ & $+2.558$ \\
+ & \scriptsize(0.035) & \scriptsize(0.874) & \scriptsize(0.023) & \scriptsize(3.670) \\
+\quad 30 minutes & $+0.108^{***}$ & $+3.556^{***}$ & $+0.084^{***}$ & $+7.302^{**}$ \\
+ & \scriptsize(0.029) & \scriptsize(0.941) & \scriptsize(0.019) & \scriptsize(3.293) \\
+\quad 1 hour & $+0.084^{***}$ & $+2.710^{**}$ & $+0.063^{***}$ & $+5.184^{*}$ \\
+ & \scriptsize(0.026) & \scriptsize(1.084) & \scriptsize(0.015) & \scriptsize(2.851) \\
+\addlinespace[4pt]
+\multicolumn{5}{l}{\textit{B. Minutes releases}} \\
+\quad 5 minutes & $+0.030$ & $+0.286$ & $-0.037$ & $-0.487$ \\
+ & \scriptsize(0.053) & \scriptsize(0.701) & \scriptsize(0.038) & \scriptsize(3.436) \\
+\quad 15 minutes & $+0.020$ & $+0.477$ & $-0.009$ & $-1.167$ \\
+ & \scriptsize(0.035) & \scriptsize(0.881) & \scriptsize(0.022) & \scriptsize(3.637) \\
+\quad 30 minutes & $+0.010$ & $+0.249$ & $-0.004$ & $+6.597^{**}$ \\
+ & \scriptsize(0.029) & \scriptsize(0.958) & \scriptsize(0.019) & \scriptsize(3.251) \\
+\quad 1 hour & $-0.002$ & $-0.572$ & $-0.018$ & $+2.046$ \\
+ & \scriptsize(0.026) & \scriptsize(1.086) & \scriptsize(0.015) & \scriptsize(2.818) \\
+\midrule
+Event days & \multicolumn{4}{c}{38 statements, 38 minutes releases} \\
+Observations (day-start times) & \multicolumn{4}{c}{8,370 statements, 8,370 minutes releases} \\
+\bottomrule
+\end{tabular}

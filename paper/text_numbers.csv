@@ -1,0 +1,55 @@
+key,value,paper_text,source,match
+days,2391,"2,391",metrics/activity/*.parquet (01_extract/03_daily_activity.py),yes
+edge_files,2391,"2,391",cpp/edges/*.bin (02_owners_rule/02_encode_edges_cpp.sh),yes
+transfers,3412936334,3.41 billion,metrics/activity/*.parquet (01_extract/03_daily_activity.py),yes
+value,26990478444786.0,26.99 trillion,metrics/activity/*.parquet (01_extract/03_daily_activity.py),yes
+within_rule_transfers,0.13452638551329038,13.5,within_owner_shares.json (03_owners_classifier/06_within_owner_shares.py),yes
+within_rule_value,0.09958753900846787,10.0,within_owner_shares.json (03_owners_classifier/06_within_owner_shares.py),yes
+within_class_transfers,0.23365786670428995,23.4,within_owner_shares.json (03_owners_classifier/06_within_owner_shares.py),yes
+within_class_value,0.6450467238909144,64.5,within_owner_shares.json (03_owners_classifier/06_within_owner_shares.py),yes
+auc_cv,0.9220847643204217,0.92,cpp/cv_cpp.json (03_owners_classifier/04_classifier_train.py),yes
+auc_ofac,0.8605276932412463,0.86,cpp/cv_cpp.json (03_owners_classifier/04_classifier_train.py),yes
+largest_component,10414596,10.4 million,cpp/user_c99all.bin (03_owners_classifier/05_classifier_score_cluster_cpp.sh),yes
+bw_rule_circ_share_2,0.03039836536846201,3.0,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_rule_circ_share_4,0.02640349569572445,2.6,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_rule_circ_share_6,0.026707499052841564,2.7,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_rule_circ_share_pmax,0.027,0.03,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_rule_log_circ_min,0.36292566353161987,0.36,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_rule_log_circ_max,0.4429837539441707,0.44,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_rule_log_circ_pmax,0.007,0.007,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_rule_log_value_2,0.07903159610665943,0.08,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_rule_log_value_p_2,0.4455,0.45,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_rule_log_value_4,0.1566489091315454,0.16,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_rule_log_value_p_4,0.0385,0.04,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_rule_log_value_6,0.17262451401763396,0.17,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_rule_log_value_p_6,0.0165,0.02,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_class99all_log_value_2,0.11905731534002952,0.12,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_class99all_log_value_p_2,0.2535,0.25,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_class99all_log_value_4,0.17093832693199207,0.17,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_class99all_log_value_p_4,0.035,0.04,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_class99all_log_value_6,0.18288596715130578,0.18,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+bw_class99all_log_value_p_6,0.0085,0.009,hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+hourly_obs,83574,"83,574",hourly_circ.csv (04_network_measures/03_hourly_circulation.py),yes
+pool_days,1357,"1,357",hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+obs_per_group,8370,"8,400",hourly_rd.json (05_estimation/01_hourly_rd.py),yes
+wh_cells,30,30,5 weekdays by 6 hours of the main window,yes
+five_min_obs,686086,"686,086",five_minute_sample.json (04_network_measures/09_five_minute_sample.py),yes
+five_min_days,2385,"2,385",five_minute_sample.json (04_network_measures/09_five_minute_sample.py),yes
+nettable_share_rule,0.06371459002283206,6,typical_hour.json (05_estimation/05_typical_hour.py),yes
+nettable_share_class,0.5234536376245,52,typical_hour.json (05_estimation/05_typical_hour.py),yes
+circ_million_rule,33.5291,34,typical_hour.json (05_estimation/05_typical_hour.py),yes
+circ_million_class,105.268,105,typical_hour.json (05_estimation/05_typical_hour.py),yes
+hourly_saving_rule,0.035861239683001145,3.6,netting_need.csv (04_network_measures/08_netting_need.py),yes
+hourly_saving_class,0.029260092412144223,2.9,netting_need.csv (04_network_measures/08_netting_need.py),yes
+daily_saving_rule,0.28351067515610223,28,netting_need.csv (04_network_measures/08_netting_need.py),yes
+daily_saving_class,0.18372876440423314,18,netting_need.csv (04_network_measures/08_netting_need.py),yes
+four_hour_saving_rule,0.09503178427634396,9.5,netting_need.csv (04_network_measures/08_netting_need.py),yes
+need_share_rule,0.24351546938357432,24,netting_need.csv (04_network_measures/08_netting_need.py),yes
+need_share_class,0.12846865237570596,13,netting_need.csv (04_network_measures/08_netting_need.py),yes
+need_per_day_rule,4198685000.0,4.2 billion,netting_need.csv (04_network_measures/08_netting_need.py),yes
+daily_saving_value_rule,1190995000.0,1.2 billion,netting_need.csv (04_network_measures/08_netting_need.py),yes
+daily_saving_value_class,134616000.0,130 million,netting_need.csv (04_network_measures/08_netting_need.py),yes
+time_filt_15min_rule,0.00873397896665846,0.9,time_filtration.json (05_estimation/06_time_filtration_typical.py),yes
+time_filt_2h_rule,0.3968426188857792,40,time_filtration.json (05_estimation/06_time_filtration_typical.py),yes
+time_filt_15min_class,0.036031530595714574,3.6,time_filtration.json (05_estimation/06_time_filtration_typical.py),yes
+time_filt_2h_class,0.5504186578043126,55,time_filtration.json (05_estimation/06_time_filtration_typical.py),yes

@@ -1,0 +1,39 @@
+
+% Toy graphs for the liquidity reading. Schematic, not drawn from data, but the
+% magnitudes are the measured ones: reciprocal edges carry 15.8-16.6% of value
+% and net out 8.9-9.4% of gross; the mean smallest cycle leg is $16.9k against a
+% mean largest of $9.6M; beta_1 = 0 above $1M.
+\begin{figure}[h!]
+\centering
+\caption{Bilateral and Multilateral Netting}
+\begin{subfigure}[b]{0.45\textwidth}
+  \centering
+  \begin{tikzpicture}[node distance=15mm]
+    \node[wal] (a1) at (0,1.15)   {$A$};
+    \node[wal] (a2) at (3.1,1.15) {$B$};
+    \draw[flow] (a1) to[bend left=26] node[amt,above]{\$10.0M} (a2);
+    \draw[flow] (a2) to[bend left=26] node[amt,below]{\$9.1M}  (a1);
+    \node[font=\scriptsize, align=center] at (1.55,0)
+      {net \textbf{\$0.9M}};
+  \end{tikzpicture}
+  \caption{Bilateral Netting}
+  \label{fig:bilateral}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.45\textwidth}
+  \centering
+  \begin{tikzpicture}[node distance=15mm]
+    \node[wal] (b1) at (0,1.35)    {$A$};
+    \node[wal] (b2) at (3.2,1.35)  {$B$};
+    \node[wal] (b3) at (1.6,-0.15) {$C$};
+    \draw[flow]   (b1) -- node[amt,above]{\$9.6M} (b2);
+    \draw[netted] (b2) -- node[amt,right,xshift=1pt]{\$16.9k} (b3);
+    \draw[flow]   (b3) -- node[amt,left,xshift=-1pt]{\$4.2M} (b1);
+    \node[font=\scriptsize, align=center] at (1.6,-1.05)
+      {circulation $= 3 \times \$16.9$k $=$ \textbf{\$50.7k}};
+  \end{tikzpicture}
+  \caption{Three-Party Payment Cycle}
+  \label{fig:cycle}
+\end{subfigure}
+\label{fig:netting}
+\end{figure}
