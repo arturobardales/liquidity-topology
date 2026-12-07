@@ -1,60 +1,84 @@
-# Code for "The Liquidity Topology of Payment Networks: Stablecoins and Monetary Policy"
+# The Liquidity Topology of Payment Networks: Stablecoins and Monetary Policy
 
-This repository holds the code for the analysis performed in (`paper/stablecoin.tex`).
-The data are Tron USDT and USDC transfers from 2020-01-01 to 2026-07-18, 3.41 billion transfers on 2,391 days.
+This repository contains the replication code for the paper [The Liquidity Topology of Payment Networks: Stablecoins and Monetary Policy](paper/stablecoin.tex). The analysis covers 3.41 billion USDT and USDC transfers on Tron across 2,391 days, from January 1, 2020, to July 18, 2026.
 
 ## Data
 
-The main input is a BigQuery export of Tron Transfer events, run in July 2026 on a public Google dataset.
-The other inputs are the FRED two-year yield, the USMPD monetary policy surprises and the OFAC SDN list.
-`00_download/PROVENANCE.md` describes each source and when it was obtained.
+The analysis uses four public data sources:
 
-Note that none of the scripts in this repository download specific files themselves. To reproduce the analysis, one must download the data from each source manually.
+| Source | Data |
+|---|---|
+| [Google BigQuery Blockchain Analytics](https://docs.cloud.google.com/blockchain-analytics/docs/schema) | Tron USDT and USDC transfer events, exported in July 2026 |
+| [FRED](https://fred.stlouisfed.org/series/DGS2) | Two-year U.S. Treasury yield (DGS2) |
+| [U.S. Monetary Policy Event-Study Database (USMPD)](https://www.frbsf.org/research-and-insights/data-and-indicators/us-monetary-policy-event-study-database/) | Monetary policy surprises |
+| [OFAC Sanctions List Service](https://ofac.treasury.gov/sanctions-list-service) | Specially Designated Nationals (SDN) list |
+
+Data are not distributed with this repository and must be obtained manually. [Data provenance](00_download/PROVENANCE.md) documents the sources, acquisition dates, and input specifications.
 
 ## Pipeline
 
-The stages run in numbered order. Steps whose name ends in `_cpp.sh` run a C++ program from `cpp_src/`.
+The stages run in numerical order. Scripts ending in `_cpp.sh` invoke C++ programs from `cpp_src/`.
 
-```
-00_download/           [SQL, Python]           BigQuery export query, OFAC address list
-01_extract/            [DuckDB]                raw events → daily transfer files
-02_owners_rule/        [DuckDB, C++]           owners by the deposit-address rule
-03_owners_classifier/  [DuckDB, C++, Python]   owners by a CatBoost classifier
-04_network_measures/   [C++, Python]           hourly circulation, cycles, retention, time filtration, funding needs
-05_estimation/         [Python]                regression discontinuity at FOMC releases, placebo inference
-06_exhibits/           [Python, LaTeX]         the paper's tables, figures and quoted numbers
+| Directory | Description |
+|---|---|
+| `00_download/` | BigQuery export query and OFAC address list |
+| `01_extract/` | Extraction and consolidation of daily transfers |
+| `02_owners_rule/` | Rule-based address clustering |
+| `03_owners_classifier/` | CatBoost-based address clustering |
+| `04_network_measures/` | Circulation, cycles, retention, time filtration, and funding needs |
+| `05_estimation/` | Regression discontinuity at FOMC releases and placebo inference |
+| `06_exhibits/` | Tables, figures, and numbers reported in the paper |
 
-cpp_src/   C++ programs        model/   trained classifier      common/   shared Python helpers
-paper/     paper and exhibits  docs/    documentation           tests/    unit tests
-tools/     comparison helper   archive/ code that does not feed the paper
-```
+Supporting directories:
 
-`docs/pipeline.md` lists every step with its outputs, and which script makes each table and figure.
+| Directory | Contents |
+|---|---|
+| `cpp_src/` | C++ implementations |
+| `model/` | Trained classifier |
+| `common/` | Shared Python utilities |
+| `paper/` | Manuscript and exhibits |
+| `docs/` | Documentation |
+| `tests/` | Unit tests |
+| `tools/` | Verification utilities |
+| `archive/` | Code not used in the paper |
+
+The [pipeline documentation](docs/pipeline.md) maps each step to its outputs and identifies the scripts producing each table and figure.
 
 ## Running
 
+Create the environment, compile the C++ programs, and run the pipeline:
+
+```bash
+micromamba env create -f environment.yml
+make -C cpp_src all features_score
+bash run_all.sh
 ```
-micromamba env create -f environment.yml      # Python, DuckDB, CatBoost, Arrow
-make -C cpp_src all features_score            # C++ programs
-bash run_all.sh                               # every stage, or e.g. run_all.sh 5 6
+
+Inputs are stored under `TOPO_DATA_DIR`, which defaults to `../data`.
+
+To run selected stages or preview commands:
+
+```bash
+bash run_all.sh 5 6
+bash run_all.sh --list
 ```
 
-Data live under `TOPO_DATA_DIR`, by default `../data` next to this folder.
-`bash run_all.sh --list` prints every command without running it.
+## Verification
 
-## Checking the results
+After running the pipeline, execute:
 
-`bash verify.sh` rebuilds the paper's tables, figures and quoted numbers and compares them with the files in `paper/`.
-Every number quoted in the text, with the file it comes from, is in `paper/text_numbers.csv`.
-No data or intermediate files are shipped, so the pipeline must run first.
+```bash
+bash verify.sh
+```
 
-`docs/running.md` covers settings, runtimes, verification and how to rebuild the paper.
+This regenerates the tables, figures, and reported statistics and compares them against the reference outputs in `paper/`.
 
-## Further documentation
+[paper/text_numbers.csv](paper/text_numbers.csv) records every numerical result quoted in the manuscript and its corresponding source file.
 
-- `docs/methods.md` explains the methods and design choices.
-- `docs/LIMITATIONS.md` lists what a rerun cannot reproduce exactly.
+## Documentation
 
-## License
-
-See `LICENSE`.
+- [Pipeline](docs/pipeline.md): processing stages, outputs, and exhibit mapping.
+- [Running and verification](docs/running.md): configuration, runtimes, verification, and manuscript compilation.
+- [Methods](docs/methods.md): methodological and implementation choices.
+- [Reproducibility limitations](docs/LIMITATIONS.md): limitations on exact replication.
+- [Data provenance](00_download/PROVENANCE.md): data sources and acquisition details.
