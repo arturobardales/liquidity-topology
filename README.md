@@ -46,21 +46,21 @@ The [pipeline documentation](docs/pipeline.md) maps each step to its outputs and
 
 ## Running
 
-Create the environment, compile the C++ programs, and run the pipeline:
+The environment is managed with [pixi](https://pixi.sh). Create it, compile the C++ programs, and run the pipeline:
 
 ```bash
-micromamba env create -f environment.yml
-make -C cpp_src all features_score
-bash run_all.sh
+pixi install
+pixi run build
+pixi run run-all
 ```
-
+One may also use conda, micromamba, etc. if desired, but the pixi.toml must be converted.
 Inputs are stored under `TOPO_DATA_DIR`, which defaults to `../data`.
 
 To run selected stages or preview commands:
 
 ```bash
-bash run_all.sh 5 6
-bash run_all.sh --list
+pixi run bash run_all.sh 5 6
+pixi run bash run_all.sh --list
 ```
 
 ## Verification
@@ -68,7 +68,7 @@ bash run_all.sh --list
 After running the pipeline, execute:
 
 ```bash
-bash verify.sh
+pixi run verify
 ```
 
 This regenerates the tables, figures, and reported statistics and compares them against the reference outputs in `paper/`.

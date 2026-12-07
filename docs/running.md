@@ -19,13 +19,15 @@ The stages need these environment variables.
 | `TOPO_OUT_DIR` | where scripts write their intermediates | `$TOPO_DATA_DIR/daily` |
 | `TOPO_PAPER_DIR` | where stage 06 writes tables, figures and text numbers | `paper/` in the repository |
 | `TOPO_OVERWRITE` | set to 1 to let a script replace a file that exists | unset, scripts refuse to overwrite |
-| `PYTHON` | Python interpreter of `run_all.sh` and `verify.sh` | `python3` |
+| `PYTHON` | Python interpreter of `run_all.sh` and `verify.sh` | `python3` (the pixi environment's Python under `pixi run`) |
 
 `run_all.sh` also reads `N_PROCS` (parallel workers, default 8) and `TOPO_WORKERS` (processes of `01_hourly_rd.py`, default `N_PROCS`).
 The C++ steps need `TOPO_OUT_DIR` to stay at its default.
-Build the C++ programs with `make -C cpp_src all features_score`, adding `PREFIX`, `BOOST_INC`, `EIGEN_INC` or `ARROW_PREFIX` if the headers are elsewhere.
-The environment is in `environment.yml`.
-The paper needs `pdflatex`, `bibtex` and the pgfplots package, and `verify.sh` needs `pdftoppm` from poppler-utils.
+The environment is defined in `pixi.toml` and pinned in `pixi.lock`. `pixi install` creates it.
+It holds Python, the analysis packages, the C++ compiler, Arrow, Boost and Eigen, and `pdftoppm` for `verify.sh`.
+`pixi run build` compiles the C++ programs, `pixi run test` runs the unit tests and `pixi run verify` runs `verify.sh`.
+Outside pixi, `make -C cpp_src all features_score` takes `PREFIX`, `BOOST_INC`, `EIGEN_INC` or `ARROW_PREFIX` if the headers are elsewhere.
+The paper needs `pdflatex`, `bibtex` and the pgfplots package, which pixi does not provide.
 
 To compile the paper, copy `paper/` to a scratch folder and run `pdflatex stablecoin`, `bibtex stablecoin` and `pdflatex stablecoin` three times.
 

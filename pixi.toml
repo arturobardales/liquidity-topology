@@ -1,0 +1,40 @@
+# Pixi environment for the analysis.
+# Install with `pixi install`, then run tasks with `pixi run <task>`, for example `pixi run build`.
+# Python package versions are those of the environment the paper was produced in.
+# The linear programs use the HiGHS solvers inside scipy.optimize.linprog, so highspy is not needed.
+# LaTeX is not provided here. The paper needs pdflatex, bibtex and the pgfplots package.
+
+[workspace]
+name = "liquidity-topology"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+# Python and analysis packages
+python = "3.12.14.*"
+numpy = "2.5.3.*"
+pandas = "3.0.6.*"
+scipy = "1.18.1.*"
+pyarrow = "25.0.0.*"
+python-duckdb = "1.5.5.*"
+catboost = "1.2.10.*"
+scikit-learn = "1.9.1.*"
+openpyxl = "3.1.5.*"
+pillow = "12.3.0.*"
+
+# C++ build: Arrow and Parquet libraries, Boost and Eigen headers, compiler and make
+libarrow = "25.0.0.*"
+libparquet = "25.0.0.*"
+libboost-headers = "*"
+eigen = "*"
+gxx_linux-64 = "*"
+make = "*"
+
+# verify.sh rasterizes figures with pdftoppm
+poppler = "*"
+
+[tasks]
+build = "make -C cpp_src all features_score"
+run-all = { cmd = "bash run_all.sh", depends-on = ["build"] }
+verify = "bash verify.sh"
+test = "python -m unittest discover -s tests"
